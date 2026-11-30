@@ -1,0 +1,5 @@
+# Dependabot requests review from code owners now that its `reviewers` option is retired.
+/package.json @nothingrandom
+/package-lock.json @nothingrandom
+/.github/workflows/ @nothingrandom
+/.github/actions/ @nothingrandom

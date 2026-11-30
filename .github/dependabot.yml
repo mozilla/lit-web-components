@@ -4,8 +4,6 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
-    assignees:
-      - "nothingrandom"
     groups:
       # vitest and its companions peer-depend on each other by exact version,
       # so a PR that moves one of them alone cannot install.
@@ -38,8 +36,6 @@ updates:
       - "/.github/actions/*"
     schedule:
       interval: daily
-    assignees:
-      - "nothingrandom"
     groups:
       ssdlc-actions:
         patterns:
