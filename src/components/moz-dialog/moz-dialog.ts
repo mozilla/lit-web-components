@@ -30,7 +30,6 @@ export type DialogVariant = 'inline' | 'modal';
  * @slot heading - heading content (overrides the `heading` attribute).
  * @slot actions - footer buttons.
  * @csspart dialog - the dialog panel (the native `<dialog>`).
- * @csspart body - the dialog body container.
  * @fires moz-dialog:open - the dialog opened.
  * @fires moz-dialog:dismiss - cancelable; a close was requested (close button,
  *   Escape, backdrop click, or a `[data-dismiss]` control). If prevented, the
@@ -186,7 +185,7 @@ export class MozDialog extends MozLitElement {
                 : nothing
             }
           </header>
-          <div class="body" part="body"><slot></slot></div>
+          <div class="body"><slot></slot></div>
           <footer class="actions" ?hidden=${!this.hasActions}>
             <slot name="actions" @slotchange=${this.#onActionsSlotChange}></slot>
           </footer>
