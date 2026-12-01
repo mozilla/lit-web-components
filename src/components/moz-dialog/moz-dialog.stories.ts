@@ -100,6 +100,31 @@ export const WithIcon: Story = {
   `,
 };
 
+// Given a fixed height via `::part(dialog)`, the body grows to fill it and the
+// actions sit at the bottom — e.g. a full-height menu on small screens.
+export const FixedHeight: Story = {
+  args: { variant: 'modal', heading: 'Menu' },
+  render: (args) => html`
+    <style>
+      #fixed-height-dialog::part(dialog) {
+        block-size: min(90vh, 40rem);
+      }
+    </style>
+    <moz-button @click=${openDialog}>Open dialog</moz-button>
+    <moz-dialog
+      id="fixed-height-dialog"
+      variant=${args.variant}
+      heading=${ifDefined(args.heading)}
+      ?dismissable=${args.dismissable}
+      ?open=${args.open}
+    >
+      The body fills the space between the header and the actions.
+      <moz-button slot="actions" variant="ghost" data-dismiss>Cancel</moz-button>
+      <moz-button slot="actions" variant="primary" data-dismiss>Save</moz-button>
+    </moz-dialog>
+  `,
+};
+
 // Interaction tests below open/close the dialog, so they render an empty canvas
 // at rest — tagged test-only to keep them out of the sidebar and docs.
 const testTags = ['!dev', '!autodocs'];

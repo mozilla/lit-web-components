@@ -25,3 +25,16 @@ test('dialog dark', () => snapshotDark('dialog-dark', dialog));
 
 test('dialog high-contrast', () =>
   snapshotContrast('dialog-high-contrast', dialog));
+
+const fixedHeight = html`<style>
+    .fixed-height::part(dialog) {
+      block-size: 20rem;
+    }
+  </style>
+  <moz-dialog class="fixed-height" variant="inline" open dismissable heading="Menu">
+    The body fills the space between the header and the actions.
+    <moz-button slot="actions" variant="ghost" data-dismiss>Cancel</moz-button>
+    <moz-button slot="actions" variant="primary" data-dismiss>Save</moz-button>
+  </moz-dialog>`;
+
+test('dialog fixed height', () => snapshot('dialog-fixed-height', fixedHeight));
