@@ -12,6 +12,7 @@ interface Args {
   name?: string;
   accept?: string;
   maxSize?: number;
+  sizeBase?: 1000 | 1024;
   description?: string;
   error?: string;
   placeholder?: string;
@@ -33,6 +34,7 @@ const meta: Meta<Args> = {
     name: { control: 'text' },
     accept: { control: 'text' },
     maxSize: { control: 'number' },
+    sizeBase: { control: 'inline-radio', options: [1024, 1000] },
     description: { control: 'text' },
     error: { control: 'text' },
     placeholder: { control: 'text' },
@@ -58,6 +60,7 @@ const meta: Meta<Args> = {
       name=${ifDefined(args.name)}
       accept=${ifDefined(args.accept)}
       max-size=${ifDefined(args.maxSize)}
+      size-base=${ifDefined(args.sizeBase)}
       description=${ifDefined(args.description)}
       error=${ifDefined(args.error)}
       placeholder=${ifDefined(args.placeholder)}
@@ -225,6 +228,28 @@ export const HintHiddenWithoutConstraints: Story = {
     expect(
       input.shadowRoot!.querySelector('.hint')!.hasAttribute('hidden'),
     ).toBe(true);
+  },
+};
+
+// A decimal base reads sizes the way an SI backend counts them.
+export const DecimalSizeBase: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { maxSize: 200_000_000, sizeBase: 1000 },
+  play: async ({ canvasElement }) => {
+    const input = el(canvasElement);
+    await input.updateComplete;
+    const hint = input.shadowRoot!.querySelector('.hint')!;
+    expect(hint.textContent).toContain('Max 200 MB');
+
+    const inner = input.shadowRoot!.querySelector('input')!;
+    const transfer = transferFor([file('a.zip', 1_500_000)]);
+    if (!transfer) return;
+    inner.files = transfer.files;
+    inner.dispatchEvent(new Event('change', { bubbles: true }));
+    await input.updateComplete;
+    expect(input.shadowRoot!.querySelector('.file-size')!.textContent).toBe(
+      '1.5 MB',
+    );
   },
 };
 

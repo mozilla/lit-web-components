@@ -24,16 +24,23 @@ export interface InputFileRejectedDetail {
 /** How the pointer's payload reads against `accept`, while it's over the zone. */
 type DragState = 'idle' | 'accepted' | 'forbidden';
 
-const KB = 1024;
+/**
+ * Bytes per KB: 1024 matches how desktop platforms read sizes, 1000 matches
+ * backends that count in SI units (Django, for one).
+ */
+export type FileSizeBase = 1000 | 1024;
+
 const UNITS = ['bytes', 'KB', 'MB', 'GB', 'TB'];
 
-/** Format bytes with 1024-based units, matching how desktop platforms read. */
-export function formatFileSize(bytes: number): string {
-  if (bytes < KB) return `${bytes} ${UNITS[0]}`;
+export function formatFileSize(
+  bytes: number,
+  base: FileSizeBase = 1024,
+): string {
+  if (bytes < base) return `${bytes} ${UNITS[0]}`;
   let size = bytes;
   let unit = 0;
-  while (size >= KB && unit < UNITS.length - 1) {
-    size /= KB;
+  while (size >= base && unit < UNITS.length - 1) {
+    size /= base;
     unit += 1;
   }
   // One decimal, but not a trailing `.0` — "1.5 MB", "200 MB".
@@ -89,6 +96,10 @@ export class MozInputFile extends MozBaseInputElement {
 
   /** Largest accepted file, in bytes. Enforced here, not by the platform. */
   @property({ type: Number, attribute: 'max-size' }) maxSize?: number;
+
+  /** Bytes per KB when displaying sizes; set 1000 to match an SI backend. */
+  @property({ type: Number, attribute: 'size-base' }) sizeBase: FileSizeBase =
+    1024;
 
   /** Prompt shown in the empty zone. */
   @property() placeholder = 'Drag & drop your file, or';
@@ -298,7 +309,7 @@ export class MozInputFile extends MozBaseInputElement {
   get #hint(): string | undefined {
     const parts: string[] = [];
     if (this.maxSize !== undefined) {
-      parts.push(`Max ${formatFileSize(this.maxSize)}`);
+      parts.push(`Max ${formatFileSize(this.maxSize, this.sizeBase)}`);
     }
     const extensions = [...this.#acceptedExtensions];
     if (extensions.length === 1) parts.push(extensions[0]);
@@ -313,7 +324,7 @@ export class MozInputFile extends MozBaseInputElement {
   #fileTemplate(file: File) {
     return html`<span class="file" part="file">
       <span class="file-name">${file.name}</span>
-      <span class="file-size">${formatFileSize(file.size)}</span>
+      <span class="file-size">${formatFileSize(file.size, this.sizeBase)}</span>
     </span>`;
   }
 
