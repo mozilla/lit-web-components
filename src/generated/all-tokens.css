@@ -857,10 +857,16 @@
   --panel-separator-color: color-mix(in srgb, currentColor 25%, transparent);
   --panel-separator-padding-block: 4px;
   --panel-separator-padding-inline: 8px;
+  --panel-subview-motion-duration-enter: 185ms;
+  --panel-subview-motion-duration-exit: 130ms;
+  --panel-subview-motion-duration-fade-reduced: 120ms;
+  --panel-subview-motion-duration-parent-exit: 150ms;
   --panel-width: initial;
   --panel-box-shadow: 0 0 var(--panel-box-shadow-margin) hsla(0, 0%, 0%, 0.2);
   --panel-motion-easing: var(--motion-easing-emphasized);
   --panel-separator-padding: var(--panel-separator-padding-block) var(--panel-separator-padding-inline);
+  --panel-subview-motion-easing: var(--motion-easing-emphasized);
+  --panel-subview-motion-easing-fade: var(--motion-easing-standard);
   --panel-border-color: color-mix(in srgb, currentColor 24%, transparent);
   --panel-border-radius: 24px;
   --panel-text-color: var(--text-color);
@@ -921,6 +927,7 @@
   :root {
     --promo-background-color-vibrant: Canvas;
     --promo-border-color: CanvasText;
+    --promo-message-text-color-vibrant: CanvasText;
   }
 }
 }
@@ -964,12 +971,12 @@
 :root {
   --sidebar-background-color: light-dark(white, rgb(28, 27, 34));
   --sidebar-text-color: light-dark(rgb(21, 20, 26), rgb(249, 249, 250));
-  --sidebar-border-color: var(--chrome-content-separator-color);
   --sidebar-motion-duration-enter: 200ms;
   --sidebar-motion-duration-exit: 160ms;
   --sidebar-panel-motion-duration-enter: 230ms;
   --sidebar-panel-motion-duration-exit: 190ms;
   --sidebar-panel-content-motion-duration-fade: 130ms;
+  --sidebar-border-color: var(--chrome-content-separator-color, light-dark(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 6%, transparent)));
   --sidebar-motion-easing: var(--motion-easing-emphasized);
   --sidebar-panel-content-motion-easing-fade: var(--motion-easing-standard);
 }
