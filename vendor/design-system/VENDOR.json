@@ -1,7 +1,7 @@
 {
   "source": "firefox: toolkit/themes/shared/design-system/src/tokens",
   "repo": "github.com/mozilla-firefox/firefox",
-  "revision": "ee23a38e85184f2c37c9f1ee1e2372f8221ba565",
-  "vendored": "2026-12-03",
+  "revision": "e3e659aa94877a4264ea0c3ccef346819620df1e",
+  "vendored": "2026-12-05",
   "notes": "Full snapshot: base primitives + Nova overlays + components. The build compiles base + components."
 }
