@@ -13,6 +13,13 @@ import styles from './moz-segmented-control.css';
 
 export type SegmentedControlSize = 'small' | 'large';
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function parseDuration(value: string): number {
+  const ms = parseFloat(value);
+  return value.trim().endsWith('ms') ? ms : ms * 1000;
+}
+
 /** `detail` of the `moz-segmented-control:change` event. */
 export interface SegmentedControlChangeDetail {
   /** Newly-selected value. (The source is `event.target`.) */
@@ -36,6 +43,10 @@ export interface SegmentedControlChangeDetail {
  *
  * Segments stack one per row when they can't all fit the available width;
  * `data-stacked` is set on the host while they are.
+ *
+ * A selection change slides an indicator from the old segment to the new one,
+ * unless `no-animation` is set or the user prefers reduced motion. Duration and
+ * easing come from `--segmented-control-indicator-duration` / `-easing`.
  *
  * @slot - segment items (`<moz-segmented-control-item>` children).
  * @fires moz-segmented-control:change - `{ value }` when the selection changes.
@@ -74,6 +85,12 @@ export class MozSegmentedControl extends SelectControlBaseElement {
    * control to the tabs ARIA pattern. */
   @property() deck?: string;
 
+  /** Whether to skip the sliding indicator and switch selection instantly. */
+  @property({ type: Boolean, reflect: true, attribute: 'no-animation' })
+  noAnimation = false;
+
+  #indicatorAnimation?: Animation;
+
   #resizeObserver = new ResizeObserver(() => this.#scheduleStackedSync());
 
   #stackedSyncFrame = 0;
@@ -94,6 +111,7 @@ export class MozSegmentedControl extends SelectControlBaseElement {
     this.#resizeObserver.disconnect();
     cancelAnimationFrame(this.#stackedSyncFrame);
     this.#stackedSyncFrame = 0;
+    this.#indicatorAnimation?.cancel();
   }
 
   // Deferred out of the observer callback and coalesced: `data-stacked` resizes
@@ -182,6 +200,65 @@ export class MozSegmentedControl extends SelectControlBaseElement {
     }
     this.#syncModes();
     this.#syncStacked();
+    const previousValue = changed.get('value');
+    if (previousValue !== undefined) this.#slideIndicator(previousValue);
+  }
+
+  // The indicator only exists for the length of the slide: at rest the selected
+  // segment paints its own background, so hover, forced colors, and layout
+  // changes need nothing from it.
+  #slideIndicator(previousValue: string): void {
+    const indicator = this.renderRoot.querySelector<HTMLElement>('.indicator');
+    const from = this.#segmentItems.find((i) => i.value === previousValue);
+    const to = this.#segmentItems.find((i) => i.value === this.value);
+    const style = getComputedStyle(this);
+    const duration = parseDuration(
+      style.getPropertyValue('--segmented-control-indicator-duration'),
+    );
+    if (
+      !indicator ||
+      !from ||
+      !to ||
+      this.noAnimation ||
+      reducedMotion.matches ||
+      !(duration > 0)
+    ) {
+      this.#indicatorAnimation?.cancel();
+      return;
+    }
+
+    // Interrupted mid-slide: carry on from wherever the indicator is now.
+    const start = this.#indicatorAnimation ? indicator : from;
+    const origin = this.getBoundingClientRect();
+    const frame = (el: HTMLElement): Keyframe => {
+      const rect = el.getBoundingClientRect();
+      const x = rect.left - origin.left - this.clientLeft;
+      const y = rect.top - origin.top - this.clientTop;
+      return {
+        translate: `${x}px ${y}px`,
+        width: `${rect.width}px`,
+        height: `${rect.height}px`,
+        borderRadius: getComputedStyle(el).borderRadius,
+      };
+    };
+    const keyframes = [frame(start), frame(to)];
+
+    this.#indicatorAnimation?.cancel();
+    this.setAttribute('data-sliding', '');
+    const animation = indicator.animate(keyframes, {
+      duration,
+      easing:
+        style.getPropertyValue('--segmented-control-indicator-easing').trim() ||
+        'ease',
+    });
+    this.#indicatorAnimation = animation;
+    const settle = () => {
+      if (this.#indicatorAnimation !== animation) return;
+      this.#indicatorAnimation = undefined;
+      this.removeAttribute('data-sliding');
+    };
+    animation.addEventListener('finish', settle);
+    animation.addEventListener('cancel', settle);
   }
 
   // Set each option's ARIA mode and, in tabs mode, wire it to its deck panel.
@@ -249,7 +326,8 @@ export class MozSegmentedControl extends SelectControlBaseElement {
   };
 
   render() {
-    return html`<slot
+    return html`<div class="indicator"></div>
+      <slot
       @slotchange=${this.handleSlotChange}
       @change=${this.handleChange}
       @click=${this.#onClick}

@@ -1,4 +1,5 @@
 :host(moz-segmented-control) {
+  position: relative;
   box-sizing: border-box;
   display: inline-flex;
   flex-wrap: wrap;
@@ -9,6 +10,13 @@
   border: var(--segmented-control-border);
   border-radius: var(--segmented-control-border-radius);
   background-color: transparent;
+
+  /* Lets the indicator sit behind the segments without dropping under
+   * whatever is behind the group. */
+  isolation: isolate;
+
+  --segmented-control-indicator-duration: 200ms;
+  --segmented-control-indicator-easing: var(--motion-easing-emphasized);
 
   /* Total control height (Figma): large 40px (default), small 32px — a minimum
    * rather than a fixed height, since the segments stack when they can't all
@@ -48,6 +56,41 @@
 
 :host(moz-segmented-control[hidden]) {
   display: none;
+}
+
+/* Physical top/left because the slide is a physical translate measured from
+ * the group's left edge, in RTL too. */
+.indicator {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  display: none;
+  border-radius: var(--border-radius-xlarge);
+  background-color: var(--color-accent-primary);
+  pointer-events: none;
+}
+
+:host(moz-segmented-control[data-sliding]) .indicator {
+  display: block;
+}
+
+/* Hand the selected background to the indicator while it slides. */
+:host(moz-segmented-control[data-sliding])
+  ::slotted(moz-segmented-control-item) {
+  background-color: transparent;
+}
+
+/* Fades the text over the slide so it isn't left white on the bare group.
+ * Always on rather than keyed to [data-sliding]: the group reads layout before
+ * it can set that, which flushes the new color without a transition. Gated
+ * here because shared.css's reduced-motion rule doesn't reach slotted hosts. */
+@media (prefers-reduced-motion: no-preference) {
+  :host(moz-segmented-control:not([no-animation]))
+    ::slotted(moz-segmented-control-item) {
+    transition: color var(--segmented-control-indicator-duration)
+      var(--segmented-control-indicator-easing);
+  }
 }
 
 :host(moz-segmented-control-deck) {
@@ -171,6 +214,10 @@
 }
 
 @media (forced-colors: active) {
+  .indicator {
+    background-color: SelectedItem;
+  }
+
   :host(moz-segmented-control-item) {
     border-color: ButtonText;
   }
