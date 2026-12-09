@@ -18,10 +18,21 @@ interface Args {
   disabled: boolean;
   fill: boolean;
   iconOnly: boolean;
+  noAnimation: boolean;
   size: SegmentedControlSize;
 }
 
 const values = ['day', 'week', 'month'];
+
+// The a11y pass runs once `play` returns; mid-slide, the selected label's
+// white text sits over the bare group and reads as a contrast failure.
+async function settled(group: MozSegmentedControl): Promise<void> {
+  const indicator = group.shadowRoot?.querySelector('.indicator');
+  await Promise.all(
+    (indicator?.getAnimations() ?? []).map((a) => a.finished.catch(() => {})),
+  );
+  await new Promise(requestAnimationFrame);
+}
 
 const meta: Meta<Args> = {
   title: 'Components/SegmentedControl',
@@ -34,6 +45,7 @@ const meta: Meta<Args> = {
     disabled: { control: 'boolean' },
     fill: { control: 'boolean' },
     iconOnly: { control: 'boolean' },
+    noAnimation: { control: 'boolean' },
     size: { control: 'inline-radio', options: ['small', 'large'] },
   },
   args: {
@@ -42,6 +54,7 @@ const meta: Meta<Args> = {
     disabled: false,
     fill: false,
     iconOnly: false,
+    noAnimation: false,
     size: 'large',
   },
   render: (args) => html`
@@ -52,6 +65,7 @@ const meta: Meta<Args> = {
       size=${args.size}
       ?disabled=${args.disabled}
       ?fill=${args.fill}
+      ?no-animation=${args.noAnimation}
     >
       <moz-segmented-control-item
         value="day"
@@ -260,6 +274,60 @@ export const ClickSelects: Story = {
     expect(fired).toBe('month');
     expect(items[2].getAttribute('aria-checked')).toBe('true');
     expect(items[0].getAttribute('aria-checked')).toBe('false');
+    await settled(group);
+  },
+};
+
+// Interaction test: the indicator slides between segments, then hands the
+// selected background back to the segment once it settles.
+export const SlidesIndicator: Story = {
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const group = canvasElement.querySelector(
+      'moz-segmented-control',
+    ) as MozSegmentedControl;
+    await group.updateComplete;
+    const items = [
+      ...canvasElement.querySelectorAll('moz-segmented-control-item'),
+    ];
+    const indicator = group.shadowRoot?.querySelector(
+      '.indicator',
+    ) as HTMLElement;
+
+    await userEvent.click(items[2]);
+    await group.updateComplete;
+
+    expect(group.hasAttribute('data-sliding')).toBe(true);
+    expect(indicator.getAnimations()).toHaveLength(1);
+    await settled(group);
+
+    expect(group.hasAttribute('data-sliding')).toBe(false);
+    expect(getComputedStyle(indicator).display).toBe('none');
+  },
+};
+
+// Interaction test: `no-animation` switches selection without sliding.
+export const NoAnimation: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { noAnimation: true },
+  play: async ({ canvasElement }) => {
+    const group = canvasElement.querySelector(
+      'moz-segmented-control',
+    ) as MozSegmentedControl;
+    await group.updateComplete;
+    const items = [
+      ...canvasElement.querySelectorAll('moz-segmented-control-item'),
+    ];
+    const indicator = group.shadowRoot?.querySelector(
+      '.indicator',
+    ) as HTMLElement;
+
+    await userEvent.click(items[2]);
+    await group.updateComplete;
+
+    expect(group.value).toBe('month');
+    expect(group.hasAttribute('data-sliding')).toBe(false);
+    expect(indicator.getAnimations()).toHaveLength(0);
   },
 };
 
@@ -320,6 +388,7 @@ export const KeyboardNavigates: Story = {
     // Wrapped past `month` back to `day`.
     expect(group.value).toBe('day');
     expect(changes).toEqual(['week', 'month', 'day']);
+    await settled(group);
   },
 };
 
@@ -386,6 +455,7 @@ export const DeckSwitches: Story = {
     expect(activity.getAttribute('aria-selected')).toBe('true');
     expect(panel('activity').getAttribute('role')).toBe('tabpanel');
     expect(activity.getAttribute('aria-controls')).toBe(panel('activity').id);
+    await settled(group);
   },
 };
 
