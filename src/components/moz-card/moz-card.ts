@@ -6,7 +6,6 @@ import { MozLitElement } from '../../base/moz-lit-element';
 import shared from '../../base/shared.css';
 import { slotHasContent } from '../../base/slots';
 import '../moz-icon/moz-icon';
-import cardTokens from '../../generated/component-tokens/card.css';
 import type { IconName } from '../../generated/icons';
 import styles from './moz-card.css';
 
@@ -44,7 +43,7 @@ export type CardAppearance = 'default' | 'outline';
  *   `detail: { open }`.
  */
 export class MozCard extends MozLitElement {
-  static styles = [shared, cardTokens, styles];
+  static styles = [shared, styles];
 
   /**
    * Spacing scale: `compact` pulls the reduced padding/gap/radius tokens;

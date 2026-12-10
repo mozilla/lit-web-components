@@ -3,8 +3,7 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import fieldWidth from '../../base/field-width.css';
 import { MozBaseInputElement } from '../../base/input-element';
-import buttonTokens from '../../generated/component-tokens/button.css';
-import inputTokens from '../../generated/component-tokens/input.css';
+import inputColorTokens from '../../generated/component-tokens/input-color.css';
 import '../moz-icon/moz-icon';
 import styles from './moz-input-color.css';
 
@@ -33,12 +32,10 @@ export type InputColorSize = 'default' | 'small';
  * @csspart edit - The trailing edit affordance.
  */
 export class MozInputColor extends MozBaseInputElement {
-  // buttonTokens supply the ghost hover/active fills the input set doesn't define.
   static styles = [
     ...MozBaseInputElement.styles,
-    inputTokens,
-    buttonTokens,
     fieldWidth,
+    inputColorTokens,
     styles,
   ];
   static inputLayout = 'inline' as const;

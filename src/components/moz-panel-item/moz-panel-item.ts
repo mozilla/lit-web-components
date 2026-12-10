@@ -3,9 +3,7 @@ import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { MozLitElement } from '../../base/moz-lit-element';
 import shared from '../../base/shared.css';
-import buttonTokens from '../../generated/component-tokens/button.css';
-import panelMenuitemTokens from '../../generated/component-tokens/panel-menuitem.css';
-import toolbarbuttonTokens from '../../generated/component-tokens/toolbarbutton.css';
+import panelItemTokens from '../../generated/component-tokens/panel-item.css';
 import type { IconName } from '../../generated/icons';
 import type { BadgeType } from '../moz-badge/moz-badge';
 import '../moz-badge/moz-badge';
@@ -64,13 +62,7 @@ const isRtl = (el: Element) => getComputedStyle(el).direction === 'rtl';
  * @fires moz-panel-item:action - the trailing action button was pressed.
  */
 export class MozPanelItem extends MozLitElement {
-  static styles = [
-    shared,
-    buttonTokens,
-    panelMenuitemTokens,
-    toolbarbuttonTokens,
-    styles,
-  ];
+  static styles = [shared, panelItemTokens, styles];
 
   /** Semantic category, which sets the row's ARIA role. */
   @property({ reflect: true }) type: PanelItemType = 'button';
@@ -406,7 +398,7 @@ export class MozPanelItem extends MozLitElement {
  * @csspart label - the label text.
  */
 export class MozPanelRow extends MozLitElement {
-  static styles = [shared, buttonTokens, panelMenuitemTokens, styles];
+  static styles = [shared, panelItemTokens, styles];
 
   /** Row height and leading-icon size. */
   @property({ reflect: true }) size: PanelItemSize = 'default';

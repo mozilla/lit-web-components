@@ -3,7 +3,6 @@ import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { MozLitElement } from '../../base/moz-lit-element';
 import shared from '../../base/shared.css';
-import buttonTokens from '../../generated/component-tokens/button.css';
 import '../moz-icon/moz-icon';
 import type { IconName } from '../../generated/icons';
 import styles from './moz-button.css';
@@ -34,8 +33,8 @@ interface MenuTarget extends HTMLElement {
 }
 
 /**
- * Nova button. Appearance is driven entirely by the scoped `--button-*` tokens
- * (added via `buttonTokens`), selected by the `variant` and `size` attributes.
+ * Nova button. Appearance is driven entirely by the global `--button-*` tokens
+ * (from tokens.css), selected by the `variant` and `size` attributes.
  * Label goes in the default slot; `icon-start` / `icon-end` render a moz-icon.
  *
  * Form-associated: with `type="submit"` or `type="reset"` it drives the
@@ -58,7 +57,7 @@ interface MenuTarget extends HTMLElement {
  * @csspart button - the `<button>` (or `<a>` in link mode).
  */
 export class MozButton extends MozLitElement {
-  static styles = [shared, buttonTokens, styles];
+  static styles = [shared, styles];
 
   static shadowRootOptions = {
     ...super.shadowRootOptions,

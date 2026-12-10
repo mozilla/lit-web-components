@@ -1,0 +1,26 @@
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --input-background-color-disabled: var(--button-background-color-ghost-disabled);
+    --input-background-color: var(--background-color-box);
+    --input-border: var(--border-width) solid var(--input-border-color);
+    --input-border-color: var(--border-color-interactive);
+    --input-border-color-disabled: var(--border-color-interactive-disabled);
+    --input-border-radius: var(--border-radius-medium);
+    --input-height: var(--size-item-small);
+    --input-icon-size: var(--icon-size-xsmall);
+    --input-min-height: var(--button-min-height);
+    --input-opacity-disabled: var(--button-opacity-disabled);
+    --input-search-border-radius: var(--border-radius-circle);
+    --input-search-icon-size: var(--icon-size-small);
+    --input-text-color: var(--text-color);
+    --input-text-color-disabled: var(--input-text-color);
+    --input-width: var(--size-item-small);
+  }
+
+  @media (forced-colors) {
+    :host {
+      --input-text-color-disabled: GrayText;
+    }
+  }
+}

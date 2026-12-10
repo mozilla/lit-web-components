@@ -4,7 +4,6 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { MozBaseInputElement } from '../../base/input-element';
 import radioMark from '../../base/radio-mark.css';
 import { SelectControlItemMixin } from '../../base/select-control';
-import buttonTokens from '../../generated/component-tokens/button.css';
 import styles from './moz-radio.css';
 
 /**
@@ -17,12 +16,7 @@ import styles from './moz-radio.css';
  * @csspart dot - The inner selection dot.
  */
 export class MozRadio extends SelectControlItemMixin(MozBaseInputElement) {
-  static styles = [
-    ...MozBaseInputElement.styles,
-    buttonTokens,
-    radioMark,
-    styles,
-  ];
+  static styles = [...MozBaseInputElement.styles, radioMark, styles];
   static inputLayout = 'inline' as const;
   static activatedProperty = 'checked';
 

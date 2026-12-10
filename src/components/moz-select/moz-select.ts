@@ -4,7 +4,6 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import fieldWidth from '../../base/field-width.css';
 import { MozBaseInputElement } from '../../base/input-element';
 import { MozLitElement } from '../../base/moz-lit-element';
-import inputTokens from '../../generated/component-tokens/input.css';
 import selectTokens from '../../generated/component-tokens/select.css';
 import type { IconName } from '../../generated/icons';
 import '../moz-icon/moz-icon';
@@ -68,7 +67,6 @@ const OBSERVED_OPTION_ATTRIBUTES = [
 export class MozSelect extends MozBaseInputElement<HTMLSelectElement> {
   static styles = [
     ...MozBaseInputElement.styles,
-    inputTokens,
     selectTokens,
     fieldWidth,
     styles,

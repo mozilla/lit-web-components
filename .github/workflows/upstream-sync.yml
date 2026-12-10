@@ -1,4 +1,4 @@
-# Upstream sync: refresh the vendored Firefox design-system tokens from
+# Upstream sync: refresh the vendored Firefox web token export from
 # github.com/mozilla-firefox/firefox (the source this repo references) and
 # regenerate. Icons come from acorn-icons and are synced separately
 # (icons-sync.yml). Drift is handled here (and via `npm run vendor:tokens` on
@@ -88,11 +88,11 @@ jobs:
 
       - run: npm ci
 
-      # Vendor the Firefox design tokens and regenerate. The vendor script
-      # sparse-clones the source itself (shallow + blobless, only the token and
-      # widgets trees), so no separate fetch step is needed. Icons regenerate
-      # from the unchanged committed snapshot. vendor:tokens records the source
-      # revision in VENDOR.json.
+      # Vendor the Firefox web token export and regenerate. The vendor script
+      # sparse-clones the source itself (shallow + blobless, only dist/web), so
+      # no separate fetch step is needed. Icons regenerate from the unchanged
+      # committed snapshot. vendor:tokens records the source revision in
+      # VENDOR.json.
       - name: Vendor + regenerate
         run: |
           npm run vendor:tokens

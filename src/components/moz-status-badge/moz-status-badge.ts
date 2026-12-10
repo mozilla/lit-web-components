@@ -3,7 +3,6 @@ import { property } from 'lit/decorators.js';
 import { MozLitElement } from '../../base/moz-lit-element';
 import shared from '../../base/shared.css';
 import badgeTokens from '../../generated/component-tokens/badge.css';
-import buttonTokens from '../../generated/component-tokens/button.css';
 import '../moz-icon/moz-icon';
 import type { IconName } from '../../generated/icons';
 import styles from './moz-status-badge.css';
@@ -32,7 +31,7 @@ export type StatusBadgeSize = 'default' | 'large';
  * @csspart badge - the pill container.
  */
 export class MozStatusBadge extends MozLitElement {
-  static styles = [shared, badgeTokens, buttonTokens, styles];
+  static styles = [shared, badgeTokens, styles];
 
   /** Status type, selecting the color set. */
   @property({ reflect: true }) type: StatusBadgeType = 'default';

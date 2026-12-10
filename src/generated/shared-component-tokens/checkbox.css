@@ -1,0 +1,7 @@
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --checkbox-margin-inline: var(--space-small);
+    --checkbox-size: var(--size-item-small);
+  }
+}

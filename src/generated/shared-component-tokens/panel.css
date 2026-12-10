@@ -1,0 +1,50 @@
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --panel-background-color: var(--popup-background-color);
+    --panel-border-color: var(--popup-border-color);
+    --panel-border-radius: var(--popup-border-radius);
+    --panel-box-shadow: 0 0 var(--panel-box-shadow-margin) hsla(0, 0%, 0%, 0.2);
+    --panel-box-shadow-margin: 4px;
+    --panel-footer-background-color: light-dark(color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, currentColor 17%, transparent));
+    --panel-footer-text-color: inherit;
+    --panel-motion-duration-enter: 150ms;
+    --panel-motion-duration-exit: 120ms;
+    --panel-motion-duration-fade: 120ms;
+    --panel-motion-easing: var(--motion-easing-emphasized);
+    --panel-motion-scale: 0.96;
+    --panel-motion-translate-y: -4px;
+    --panel-padding: 16px;
+    --panel-padding-block: 4px;
+    --panel-separator-color: color-mix(in srgb, currentColor 25%, transparent);
+    --panel-separator-padding: var(--panel-separator-padding-block) var(--panel-separator-padding-inline);
+    --panel-separator-padding-block: 4px;
+    --panel-separator-padding-inline: 8px;
+    --panel-subview-motion-duration-enter: 185ms;
+    --panel-subview-motion-duration-exit: 130ms;
+    --panel-subview-motion-duration-fade-reduced: 120ms;
+    --panel-subview-motion-duration-parent-exit: 150ms;
+    --panel-subview-motion-easing: var(--motion-easing-emphasized);
+    --panel-subview-motion-easing-fade: var(--motion-easing-standard);
+    --panel-text-color: var(--text-color);
+    --panel-width: initial;
+  }
+
+  @media (prefers-contrast) {
+    :host {
+      --panel-separator-color: currentColor;
+    }
+  }
+
+  @media (forced-colors) {
+    :host {
+      --panel-background-color: Menu;
+      --panel-separator-color: var(--border-color);
+      --panel-text-color: MenuText;
+    }
+  }
+
+  :host([data-contrast='high']) {
+    --panel-separator-color: currentColor;
+  }
+}

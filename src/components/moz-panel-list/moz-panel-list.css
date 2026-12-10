@@ -5,13 +5,13 @@
   flex-direction: column;
   min-inline-size: 12em;
   margin: 0;
-  padding-block: var(--space-small);
+  padding-block: var(--panel-list-padding-block);
   padding-inline: var(--panel-menuitem-margin-inline);
-  border: var(--border-width) solid var(--panel-border-color);
-  border-radius: var(--panel-border-radius);
-  color: var(--panel-text-color);
-  background-color: var(--panel-background-color);
-  box-shadow: var(--box-shadow-level-3);
+  border: var(--border-width) solid var(--panel-list-border-color);
+  border-radius: var(--panel-list-border-radius);
+  color: var(--panel-list-text-color);
+  background-color: var(--panel-list-background-color);
+  box-shadow: var(--panel-list-box-shadow);
   cursor: default;
   user-select: none;
 }
@@ -92,7 +92,7 @@
 .heading {
   overflow: hidden;
   margin: 0;
-  color: var(--panel-text-color);
+  color: var(--panel-list-text-color);
   font-size: inherit;
   font-weight: var(--font-weight-semibold);
   text-align: center;

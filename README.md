@@ -8,7 +8,7 @@
 [![Docs · Storybook](https://www.shieldcn.dev/badge/Docs-Storybook-FF4785.svg?logo=storybook&variant=branded&size=xs&font=jetbrains-mono)](https://lit-web-components.quick.mozilla.cloud)
 ---
 
-Mozilla Nova-styled web components written in TypeScript with [Lit](https://lit.dev). The design tokens are compiled from Firefox's [Nova design system](https://searchfox.org/firefox-main/source/toolkit/themes/shared/design-system), and the icons and illustrations from [FirefoxUX/acorn-icons](https://github.com/FirefoxUX/acorn-icons), so the components match Firefox and can be kept up to date with it.
+Mozilla Nova-styled web components written in TypeScript with [Lit](https://lit.dev). The design tokens come from Firefox's [Nova design system](https://searchfox.org/firefox-main/source/toolkit/themes/shared/design-system), and the icons and illustrations from [FirefoxUX/acorn-icons](https://github.com/FirefoxUX/acorn-icons), so the components match Firefox and can be kept up to date with it.
 
 > [!NOTE]
 > This project is still in development and may experience changes. This project is also built by and for the AMO team primarily and not the Acorn team.
@@ -96,14 +96,14 @@ export function App() {
 
 ## Design tokens
 
-The tokens ship as CSS custom properties in `tokens.css` (foundation, on `:root`), and also as a typed map:
+The tokens ship as CSS custom properties in `tokens.css` (on `:root`), and also as a typed map with resolved values:
 
 ```js
 import { tokens, type TokenName } from '@mozilla/lit-web-components/tokens';
-// tokens['--color-accent-primary'] === 'light-dark(var(--color-violet-50), var(--color-violet-30))'
+// tokens['--color-accent-primary'] === 'light-dark(#764edd, #b89cff)'
 ```
 
-Component-specific tokens (`--button-*`, and so on) are scoped to each component's shadow root, so they don't leak into the global surface by default.
+`tokens.css` mirrors Firefox's web export: the foundation plus the component tokens Firefox shares across widgets (`--button-*`, `--card-*`, `--input-*`, …). Tokens specific to one widget (`--toggle-*`, `--badge-*`, …) are scoped to that component's shadow root, so they don't leak into the global surface by default.
 
 ### all-tokens.css
 
@@ -115,6 +115,18 @@ import '@mozilla/lit-web-components/all-tokens.css';
 
 It's larger than `tokens.css` and everything sits in the `@layer acorn.tokens` cascade layer, so your own unlayered CSS overrides it without a specificity fight. Set `color-scheme` on `:root` (or use `<moz-provider>`) so the `light-dark()` values resolve.
 
+### Unmodified Firefox tokens
+
+The tokens come from Firefox's [web token export](https://searchfox.org/firefox-main/source/toolkit/themes/shared/design-system/dist/web). Those files also ship exactly as Firefox publishes them, with `acorn/VENDOR.json` recording the Firefox revision:
+
+```js
+import '@mozilla/lit-web-components/acorn/acorn-tokens.css'; // same tokens as tokens.css
+import '@mozilla/lit-web-components/acorn/acorn-tokens-all.css'; // same tokens as all-tokens.css
+// Per-widget :host files: acorn/components/moz-<name>.tokens.css
+```
+
+They lack the `[data-contrast='high']` rules that `<moz-provider contrast="high">` relies on. OS-driven high contrast (`prefers-contrast`, `forced-colors`) still works. Use `tokens.css` / `all-tokens.css` alongside the components.
+
 ## Package exports
 
 | Entry                                           | Contents                                                                                      |
@@ -122,10 +134,11 @@ It's larger than `tokens.css` and everything sits in the `@layer acorn.tokens` c
 | `@mozilla/lit-web-components`                   | All components + tokens/option maps + types                                                   |
 | `@mozilla/lit-web-components/components/<name>` | A single component (e.g. `moz-button`)                                                        |
 | `@mozilla/lit-web-components/foundation.css`    | Tokens + base defaults (one import)                                                           |
-| `@mozilla/lit-web-components/tokens.css`        | Foundation tokens as CSS custom properties                                                    |
+| `@mozilla/lit-web-components/tokens.css`        | Foundation + shared component tokens as CSS custom properties                                 |
 | `@mozilla/lit-web-components/all-tokens.css`    | Every token (foundation + all component tokens) on `:root` (opt-in; larger than `tokens.css`) |
 | `@mozilla/lit-web-components/base.css`          | Document defaults (font family/size, color-scheme)                                            |
-| `@mozilla/lit-web-components/tokens/<name>.css` | Raw per-component `:host` token CSS (advanced; components already bundle these)               |
+| `@mozilla/lit-web-components/tokens/<name>.css` | Raw per-component `:host` token CSS (advanced; the components don't need these)               |
+| `@mozilla/lit-web-components/acorn/<file>`      | Firefox's web token export, unmodified (see above)                                            |
 | `@mozilla/lit-web-components/tokens`            | Typed token map + `TokenName`                                                                 |
 | `@mozilla/lit-web-components/react`             | Typed React wrappers                                                                          |
 

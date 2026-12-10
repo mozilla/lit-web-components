@@ -1,0 +1,9 @@
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --popup-background-color: var(--background-color-box);
+    --popup-border-color: var(--border-color-deemphasized);
+    --popup-border-radius: var(--border-radius-xlarge);
+    --popup-box-shadow: var(--box-shadow-level-3);
+  }
+}

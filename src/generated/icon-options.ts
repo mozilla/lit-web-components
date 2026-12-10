@@ -1,4 +1,4 @@
-/* Generated from vendored Firefox Nova tokens. Do not edit. */
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
 export const iconSizes = [
   "xsmall",
   "small",

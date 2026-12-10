@@ -1,0 +1,6 @@
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --toolbarseparator-color: var(--text-color-deemphasized);
+  }
+}

@@ -4,7 +4,6 @@ import { MozBoxRow } from '../../base/box-row';
 import boxRow from '../../base/box-row.css';
 import shared from '../../base/shared.css';
 import boxTokens from '../../generated/component-tokens/box.css';
-import buttonTokens from '../../generated/component-tokens/button.css';
 
 /**
  * Nova box button: a full-width box row rendered as a `<button>`, for navigating
@@ -13,8 +12,7 @@ import buttonTokens from '../../generated/component-tokens/button.css';
  * up the action.
  */
 export class MozBoxButton extends MozBoxRow {
-  // buttonTokens supplies --button-opacity-disabled for the disabled state.
-  static styles = [shared, buttonTokens, boxTokens, boxRow];
+  static styles = [shared, boxTokens, boxRow];
 
   // Forward focus to the inner <button> so the host is a single tab stop.
   static shadowRootOptions = {

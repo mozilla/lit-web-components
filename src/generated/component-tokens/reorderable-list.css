@@ -1,0 +1,12 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --reorderable-list-indicator-background-color: var(--color-accent-primary);
+    --reorderable-list-indicator-margin: var(--reorderable-list-indicator-size);
+    --reorderable-list-indicator-size: 2px;
+  }
+}
