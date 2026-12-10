@@ -115,6 +115,18 @@ import '@mozilla/lit-web-components/all-tokens.css';
 
 It's larger than `tokens.css` and everything sits in the `@layer acorn.tokens` cascade layer, so your own unlayered CSS overrides it without a specificity fight. Set `color-scheme` on `:root` (or use `<moz-provider>`) so the `light-dark()` values resolve.
 
+### Unmodified Firefox tokens
+
+The tokens come from Firefox's [web token export](https://searchfox.org/firefox-main/source/toolkit/themes/shared/design-system/dist/web). Those files also ship exactly as Firefox publishes them, with `acorn/VENDOR.json` recording the Firefox revision:
+
+```js
+import '@mozilla/lit-web-components/acorn/acorn-tokens.css'; // same tokens as tokens.css
+import '@mozilla/lit-web-components/acorn/acorn-tokens-all.css'; // same tokens as all-tokens.css
+// Per-widget :host files: acorn/components/moz-<name>.tokens.css
+```
+
+They lack the `[data-contrast='high']` rules that `<moz-provider contrast="high">` relies on. OS-driven high contrast (`prefers-contrast`, `forced-colors`) still works. Use `tokens.css` / `all-tokens.css` alongside the components.
+
 ## Package exports
 
 | Entry                                           | Contents                                                                                      |
@@ -126,6 +138,7 @@ It's larger than `tokens.css` and everything sits in the `@layer acorn.tokens` c
 | `@mozilla/lit-web-components/all-tokens.css`    | Every token (foundation + all component tokens) on `:root` (opt-in; larger than `tokens.css`) |
 | `@mozilla/lit-web-components/base.css`          | Document defaults (font family/size, color-scheme)                                            |
 | `@mozilla/lit-web-components/tokens/<name>.css` | Raw per-component `:host` token CSS (advanced; the components don't need these)               |
+| `@mozilla/lit-web-components/acorn/<file>`      | Firefox's web token export, unmodified (see above)                                            |
 | `@mozilla/lit-web-components/tokens`            | Typed token map + `TokenName`                                                                 |
 | `@mozilla/lit-web-components/react`             | Typed React wrappers                                                                          |
 

@@ -1,5 +1,6 @@
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -42,6 +43,11 @@ for (const dir of [
   }
 }
 console.log('wrote dist/tokens/<component>.css');
+
+// Firefox's web token export exactly as vendored, for consumers who want
+// upstream's files without our additions. VENDOR.json records the revision.
+cpSync('vendor/design-system', 'dist/acorn', { recursive: true });
+console.log('copied vendor/design-system -> dist/acorn');
 
 // Drop the per-icon .d.ts (+ maps). Each icon module is an internal SVG-string
 // chunk; the public types live in icons.d.ts. The lazy-imported .js are kept.

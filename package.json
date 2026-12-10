@@ -25,6 +25,7 @@
     "./all-tokens.css": "./dist/all-tokens.css",
     "./base.css": "./dist/base.css",
     "./tokens/*.css": "./dist/tokens/*.css",
+    "./acorn/*": "./dist/acorn/*",
     "./tokens": {
       "types": "./dist/generated/tokens.d.ts",
       "default": "./dist/generated/tokens.js"

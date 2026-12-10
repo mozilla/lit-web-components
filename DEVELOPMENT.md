@@ -162,6 +162,7 @@ The mismatch output (`*-actual.png` / `*-diff.png`) is git-ignored; CI uploads i
 - `.d.ts` type declarations and maps.
 - `custom-elements.json` (Custom Elements Manifest).
 - `tokens/tokens.css` and `base.css`, plus `tokens/<component>.css` (each component's raw `:host` token layer, from `component-tokens/` and `shared-component-tokens/`; not the recommended consumption path, but available).
+- `acorn/`: a straight copy of `vendor/design-system/` (Firefox's web token export plus `VENDOR.json`), for consumers who want upstream's files unmodified.
 - `react/index.js`: the React wrappers, with `@lit/react` bundled and react and lit kept external.
 
 ## Conventions
