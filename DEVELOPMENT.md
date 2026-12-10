@@ -47,13 +47,14 @@ src/
   context/                       @lit/context definitions (theme, locale, contrast)
   components/<name>/             One component: <name>.ts, <name>.css, <name>.stories.ts
   base.css                       Hand-authored document defaults (font, color-scheme)
-  generated/                     GENERATED (git-ignored): tokens.css, tokens.ts,
-                                 icon-options.ts, icons/*, icons.ts, component-tokens/*
+  generated/                     GENERATED: tokens.css, all-tokens.css, tokens.ts,
+                                 icon-options.ts, icons/*, icons.ts, component-tokens/*,
+                                 shared-component-tokens/*
 vendor/                          Committed upstream copies (the build inputs)
-  design-system/                 Vendored Firefox token JSON (+ VENDOR.json)
+  design-system/                 Vendored Firefox web token CSS (+ VENDOR.json)
   icons/                         Vendored Firefox SVGs (+ VENDOR.json)
 scripts/
-  tokens/build.ts                Token pipeline (Style Dictionary)
+  tokens/build.ts                Token post-processing (contrast layer, TS outputs)
   icons/build.ts                 Icon pipeline
   vendor.ts                      Refresh vendor/ from a Firefox checkout
   clean.ts / copy-assets.ts      Build helpers
@@ -61,25 +62,24 @@ scripts/
 
 ## Tokens and icons come from Firefox
 
-The source of truth is Firefox's Nova design system. We vendor a pinned snapshot and compile it ourselves rather than copying Firefox's generated CSS.
+The source of truth is Firefox's Nova design system. We vendor a pinned snapshot of the CSS Firefox exports for the web and use its values verbatim.
 
 ### Tokens (`scripts/tokens/build.ts`)
 
-Input: `vendor/design-system/`, the `*.tokens.json` files from Firefox's `toolkit/themes/shared/design-system/src/tokens` (base primitives, Nova overlays, and components). The pinned revision is recorded in `vendor/design-system/VENDOR.json`.
+Input: `vendor/design-system/`, a copy of Firefox's `toolkit/themes/shared/design-system/dist/web` (`acorn-tokens.css`, `acorn-tokens-all.css`, and `components/*.tokens.css`). The pinned revision is recorded in `vendor/design-system/VENDOR.json`.
 
-The build replicates the essential parts of Firefox's Style Dictionary config:
+The build only adds what the export lacks:
 
-1. Namespacing: each file's tokens are wrapped under a namespace taken from its filename, so `{color.gray.70}` references resolve.
-2. Surface collapse: a token value keyed by rendering surface (`{ light, dark, forcedColors, ... }`) is collapsed to one web value. `light`+`dark` become `light-dark(...)`, otherwise `@base` or `default`. Chrome-only surfaces are dropped from the base value.
-3. Nova wins: Nova overlays override the base tokens.
-4. References preserved: foundation references stay as `var(...)`, which keeps the output DRY and themeable. References to another component's tokens are inlined to literals, since they live in a different `:host`.
+- An app-driven `[data-contrast='high']` layer (`:host([data-contrast='high'])` in component files), mirroring each file's `@media (prefers-contrast)` overrides. Tokens that reference an overridden token are redeclared there too, because a custom property substitutes `var()` where it is declared — inherited from `:root`, it would keep its normal-contrast value.
+- `tokens.ts` (a typed token map with fully resolved values, plus `TokenName`) and `icon-options.ts` (the `IconSize` and `IconColor` scales, so `moz-icon`'s props cannot drift from the tokens).
 
 Output:
 
-- `tokens.css`: the foundation tokens on `:root` (primitives, semantic tokens, and the broadly used icon and opacity scales), with `@media (prefers-contrast)` and `@media (forced-colors)` layers plus an app-driven `[data-contrast='high']` layer (prefers-contrast only; see below).
-- `tokens.ts`: a typed token map and `TokenName`.
-- `component-tokens/<name>.css`: each component's `--<name>-*` tokens scoped to `:host` (including its own accessibility layers). The component imports it as a `CSSResult` via vite-plugin-lit-css, same as its `<name>.css`.
-- `icon-options.ts`: the `IconSize` and `IconColor` scales, kept in sync with the tokens so `moz-icon`'s props cannot drift.
+- `tokens.css`: on `:root`, the foundation tokens plus the component tokens Firefox shares across widgets (`--button-*`, `--card-*`, `--input-*`, `--link-*`, `--panel-*`, …), with `@media (prefers-contrast)` and `@media (forced-colors)` layers and the `[data-contrast='high']` layer.
+- `all-tokens.css`: `tokens.css` plus every component's tokens, all at `:root`.
+- `component-tokens/<name>.css`: tokens Firefox scopes to one widget's `:host` (`--toggle-*`, `--badge-*`, …), with their own accessibility layers. The component imports it as a `CSSResult` via vite-plugin-lit-css, same as its `<name>.css`.
+- `shared-component-tokens/<name>.css`: the shared tokens from `tokens.css`, split back out per component (`button.css`, `card.css`, …) as `:host` files. Every component used to ship its tokens this way in `dist/tokens/`, so these keep those files working for consumers. Our components don't import them.
+- `tokens.ts` and `icon-options.ts`, as above.
 
 ### Icons (`scripts/icons/build.ts`)
 
@@ -91,7 +91,7 @@ Each icon is normalized for the web: `context-fill` becomes `currentColor`, the 
 
 The build scripts do not fetch anything; they compile the committed snapshot in `vendor/`. Two vendor scripts refresh it, each recording its source revision in the matching `VENDOR.json`:
 
-- `npm run vendor:tokens` — Firefox design tokens from `github.com/mozilla-firefox/firefox`. Sparse-clones the source itself (set `FIREFOX_PATH` to reuse a local checkout, or `FIREFOX_REF` for a branch/tag).
+- `npm run vendor:tokens` — Firefox's web token export from `github.com/mozilla-firefox/firefox`. Sparse-clones the source itself (set `FIREFOX_PATH` to reuse a local checkout, or `FIREFOX_REF` for a branch/tag).
 - `npm run vendor:icons` — icons from `github.com/FirefoxUX/acorn-icons`, pinned to a release tag (override with `ACORN_ICONS_REF`).
 
 `npm run vendor` runs both. Then run `npm run generate` and review the diff in Storybook.
@@ -106,8 +106,8 @@ Two workflows handle drift in CI (not the standard pipeline): the nightly `upstr
 
 High contrast is available two ways:
 
-- OS-driven, automatically, through the `@media (prefers-contrast: more)` and `@media (forced-colors: active)` layers (foundation `:root` and component `:host`).
-- App-driven, through `<moz-provider contrast="high">`. The provider sets a `data-contrast` attribute, and `MozLitElement` reflects it onto each component host so the component's own `:host([data-contrast='high'])` overrides apply. The app trigger uses the prefers-contrast set only. forced-colors stays `@media`-only, because its system colors are meant to be controlled by the OS.
+- OS-driven, automatically, through upstream's `@media (prefers-contrast)` and `@media (forced-colors)` layers (`:root` and component `:host`). The bare `(prefers-contrast)` query matches `less` and `custom` as well as `more`.
+- App-driven, through `<moz-provider contrast="high">`. The provider sets a `data-contrast` attribute, and `MozLitElement` reflects it onto each component host so the component's own `:host([data-contrast='high'])` overrides apply. The `:root` overrides match only the outermost `data-contrast` element (the provider) and reach components by inheritance; matching every reflected host would override the component's own `:host` declarations. The app trigger uses the prefers-contrast set only. forced-colors stays `@media`-only, because its system colors are meant to be controlled by the OS.
 
 ## Component status badges
 
@@ -161,14 +161,14 @@ The mismatch output (`*-actual.png` / `*-diff.png`) is git-ignored; CI uploads i
 - ES modules that mirror `src/` (per-component files, code-split icons); `lit` and `@lit/context` stay external.
 - `.d.ts` type declarations and maps.
 - `custom-elements.json` (Custom Elements Manifest).
-- `tokens/tokens.css` and `base.css`, plus `tokens/<component>.css` (each component's raw `:host` token layer, extracted from the CSSResult modules; not the recommended consumption path, but available).
+- `tokens/tokens.css` and `base.css`, plus `tokens/<component>.css` (each component's raw `:host` token layer, from `component-tokens/` and `shared-component-tokens/`; not the recommended consumption path, but available).
 - `react/index.js`: the React wrappers, with `@lit/react` bundled and react and lit kept external.
 
 ## Conventions
 
 - Elements use the `moz-` prefix, matching Firefox.
 - Components extend `MozLitElement` (the shared base) to consume ambient context.
-- Foundation tokens are global (`:root`); component tokens are scoped to `:host`.
+- Foundation tokens and the component tokens Firefox shares across widgets are global (`:root`); widget-specific tokens are scoped to `:host`.
 - Never hardcode colors or spacing in a component; reference tokens instead.
 - `type` vs `variant`. Use `type` when the value is a semantic category that carries meaning and maps to distinct affordances — an icon, a color, an ARIA/severity treatment — e.g. `moz-message-bar` (`info`/`warning`/`success`/`error`/`critical`), `moz-badge` (`beta`/`new`). Use `variant` when the value is an interchangeable presentational or structural style with no semantic payload — e.g. `moz-button` (`primary`/`destructive`/`ghost`/`muted`), `moz-card` (`accordion`), `moz-dialog` (`modal`/`inline`). Firefox packs button styles into `type`; we deliberately use `variant` there because those are styles, not categories.
 - Leading/trailing icons are `icon-start` / `icon-end` (an `IconName` from the set); `icon-only` makes a square icon button — on `moz-button` it takes either a bare boolean (name supplied as visually-hidden slotted text) or a string, which it renders as the visually-hidden accessible name. A slot (`icon`) is added only where arbitrary markup — an image, a logo — is also wanted (e.g. `moz-page-header`). On form controls `icon-start` is the in-field icon; a `label-icon` sits in the label (the shared `labelContent` helper renders it for both the control's built-in label and `moz-label`).

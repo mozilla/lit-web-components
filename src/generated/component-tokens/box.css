@@ -1,20 +1,26 @@
-/* Generated from vendored Firefox Nova tokens. Do not edit. */
-:host {
-  --box-border-width: var(--border-width);
-  --box-border-radius: var(--border-radius-medium);
-  --box-padding: var(--space-large);
-  --box-border-color: var(--border-color);
-  --box-border: var(--box-border-width) solid var(--box-border-color);
-  --box-border-radius-inner: calc(var(--box-border-radius) - var(--box-border-width));
-  --box-button-background-color: transparent;
-  --box-icon-size: var(--icon-size);
-  --box-icon-fill: var(--icon-color);
-  --box-button-background-color-disabled: transparent;
-  --box-button-text-color: light-dark(#161423, #fcfbff);
-  --box-icon-stroke: var(--box-icon-fill);
-  --box-button-background-color-hover: light-dark(color-mix(in srgb, light-dark(#764edd, #b89cff) 32%, transparent), color-mix(in srgb, light-dark(#764edd, #b89cff) 55%, transparent));
-  --box-button-background-color-active: light-dark(color-mix(in srgb, light-dark(#764edd, #b89cff) 50%, transparent), color-mix(in srgb, light-dark(#764edd, #b89cff) 75%, transparent));
-  --box-button-text-color-hover: light-dark(#161423, #fcfbff);
-  --box-button-text-color-active: light-dark(#161423, #fcfbff);
-  --box-button-text-color-disabled: light-dark(#161423, #fcfbff);
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --box-border: var(--box-border-width) solid var(--box-border-color);
+    --box-border-color: var(--border-color);
+    --box-border-radius: var(--border-radius-medium);
+    --box-border-radius-inner: calc(var(--box-border-radius) - var(--box-border-width));
+    --box-border-width: var(--border-width);
+    --box-button-background-color: var(--button-background-color-menu);
+    --box-button-background-color-hover: var(--button-background-color-menu-hover);
+    --box-button-background-color-active: var(--button-background-color-menu-active);
+    --box-button-background-color-disabled: var(--button-background-color-menu-disabled);
+    --box-button-text-color: var(--button-text-color-menu);
+    --box-button-text-color-hover: var(--button-text-color-menu-hover);
+    --box-button-text-color-active: var(--button-text-color-menu-active);
+    --box-button-text-color-disabled: var(--button-text-color-menu-disabled);
+    --box-icon-fill: var(--icon-color);
+    --box-icon-size: var(--icon-size);
+    --box-icon-stroke: var(--box-icon-fill);
+    --box-padding: var(--space-large);
+  }
 }

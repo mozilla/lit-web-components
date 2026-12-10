@@ -1,7 +1,7 @@
 {
-  "source": "firefox: toolkit/themes/shared/design-system/src/tokens",
+  "source": "firefox: toolkit/themes/shared/design-system/dist/web",
   "repo": "github.com/mozilla-firefox/firefox",
-  "revision": "e794f72712e60610a95988e4dd3faf7c86b12d39",
+  "revision": "d0564d94532b5b915a046e685fb4114405fb72d6",
   "vendored": "2026-12-10",
-  "notes": "Full snapshot: base primitives + Nova overlays + components. The build compiles base + components."
+  "notes": "Verbatim copy of the web token export. scripts/tokens/build.ts adds the app-driven contrast layer and TS outputs."
 }

@@ -3,7 +3,6 @@ import { property } from 'lit/decorators.js';
 import { checkMark, dashMark } from '../../base/marks';
 import { MozLitElement } from '../../base/moz-lit-element';
 import shared from '../../base/shared.css';
-import checkboxTokens from '../../generated/component-tokens/checkbox.css';
 import styles from './moz-checkbox-visual.css';
 
 /**
@@ -17,7 +16,7 @@ import styles from './moz-checkbox-visual.css';
  * @slot - the label, as an alternative to the `label` attribute.
  */
 export class MozCheckboxVisual extends MozLitElement {
-  static styles = [shared, checkboxTokens, styles];
+  static styles = [shared, styles];
 
   /** Whether the box shows as checked. */
   @property({ type: Boolean, reflect: true }) checked = false;

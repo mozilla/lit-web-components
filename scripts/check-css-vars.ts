@@ -17,11 +17,11 @@ import { join, relative } from 'node:path';
 const SRC = 'src';
 const GENERATED = join('src', 'generated');
 
-// Upstream's token build emits these referencing names it doesn't itself
-// define. They're inert here (nothing we ship composes the sidebar layer), but
-// a NEW one appearing means a sync dropped something, so the list stays short
-// and explicit rather than skipping the generated tree wholesale.
-const UPSTREAM_DANGLING = new Set(['--chrome-content-separator-color']);
+// Names upstream's tokens reference without defining, allowed only once
+// confirmed inert here. A new one usually means a sync dropped something, so
+// the list stays short and explicit rather than skipping the generated tree
+// wholesale.
+const UPSTREAM_DANGLING = new Set<string>();
 
 const DEFINITION = /(--[a-z0-9-]+)\s*:/g;
 // \s matches newlines, so a wrapped var( --token ) is still one reference.

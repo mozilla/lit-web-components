@@ -1,0 +1,21 @@
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --table-background-color: light-dark(#f8f8fa, rgb(35, 34, 43));
+    --table-border-color: color-mix(in srgb, currentColor 41%, transparent);
+    --table-header-background-color: light-dark(var(--color-gray-20), var(--color-gray-60));
+    --table-header-text-color: var(--text-color);
+    --table-row-background-color: var(--background-color-canvas);
+    --table-row-background-color-alternate: light-dark(var(--color-gray-20), var(--color-gray-65));
+  }
+
+  @media (forced-colors) {
+    :host {
+      --table-background-color: Canvas;
+      --table-border-color: CanvasText;
+      --table-header-background-color: AccentColor;
+      --table-header-text-color: AccentColorText;
+      --table-row-background-color-alternate: var(--background-color-canvas);
+    }
+  }
+}

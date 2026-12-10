@@ -1,0 +1,20 @@
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --link-border-radius-focus: var(--border-radius-xsmall);
+    --link-color: var(--color-accent-primary);
+    --link-color-hover: var(--color-accent-primary-hover);
+    --link-color-active: var(--color-accent-primary-active);
+    --link-color-visited: var(--link-color);
+    --link-focus-outline-offset: 1px;
+  }
+
+  @media (forced-colors) {
+    :host {
+      --link-color: LinkText;
+      --link-color-hover: LinkText;
+      --link-color-active: ActiveText;
+      --link-color-visited: VisitedText;
+    }
+  }
+}

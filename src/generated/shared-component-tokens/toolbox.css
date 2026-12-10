@@ -1,0 +1,21 @@
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --toolbox-background-color: light-dark(var(--color-white), var(--color-gray-70));
+    --toolbox-background-color-inactive: transparent;
+    --toolbox-background-gradient: linear-gradient( 96deg, color-mix(var(--toolbox-background-gradient-leading) 50%, transparent) 39.84%, color-mix(var(--toolbox-background-gradient-trailing) 50%, transparent) 101.72% );
+    --toolbox-background-gradient-leading: light-dark(var(--color-violet-10), var(--color-violet-desaturated-70));
+    --toolbox-background-gradient-trailing: light-dark(var(--color-orange-10), var(--color-orange-70));
+    --toolbox-text-color: var(--text-color);
+    --toolbox-text-color-current: var(--toolbox-text-color);
+    --toolbox-text-color-inactive: var(--toolbox-text-color);
+  }
+
+  @media (forced-colors) {
+    :host {
+      --toolbox-background-gradient: image(transparent);
+      --toolbox-background-gradient-leading: Canvas;
+      --toolbox-background-gradient-trailing: Canvas;
+    }
+  }
+}

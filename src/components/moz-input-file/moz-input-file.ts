@@ -4,8 +4,6 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import fieldWidth from '../../base/field-width.css';
 import { MozBaseInputElement } from '../../base/input-element';
 import { slotHasContent } from '../../base/slots';
-import inputTokens from '../../generated/component-tokens/input.css';
-import linkTokens from '../../generated/component-tokens/link.css';
 import '../moz-button/moz-button';
 import styles from './moz-input-file.css';
 
@@ -73,15 +71,7 @@ export function formatFileSize(
  * @fires moz-input-file:rejected - A file was turned away.
  */
 export class MozInputFile extends MozBaseInputElement {
-  // linkTokens supply the accent colours for the link-styled browse control;
-  // they live on moz-link's :host, so they aren't otherwise in scope here.
-  static styles = [
-    ...MozBaseInputElement.styles,
-    inputTokens,
-    linkTokens,
-    fieldWidth,
-    styles,
-  ];
+  static styles = [...MozBaseInputElement.styles, fieldWidth, styles];
   static inputLayout = 'block' as const;
 
   /** Fill the container instead of the default 320px width. */

@@ -30,14 +30,16 @@ writeFileSync(
 );
 console.log('wrote dist/foundation.css');
 
-// Each component's token layer as raw CSS at dist/tokens/<name>.css. Components
-// bundle their own tokens, so this is a convenience, not the primary path.
-const componentTokensDir = 'src/generated/component-tokens';
+// Each component's token layer as raw :host CSS at dist/tokens/<name>.css. A
+// convenience for consumers; the components already get their tokens.
 mkdirSync('dist/tokens', { recursive: true });
-for (const file of readdirSync(componentTokensDir).filter((f) =>
-  f.endsWith('.css'),
-)) {
-  copyFileSync(join(componentTokensDir, file), `dist/tokens/${file}`);
+for (const dir of [
+  'src/generated/component-tokens',
+  'src/generated/shared-component-tokens',
+]) {
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.css'))) {
+    copyFileSync(join(dir, file), `dist/tokens/${file}`);
+  }
 }
 console.log('wrote dist/tokens/<component>.css');
 

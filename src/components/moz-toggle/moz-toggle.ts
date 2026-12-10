@@ -2,7 +2,6 @@ import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { MozBaseInputElement } from '../../base/input-element';
-import buttonTokens from '../../generated/component-tokens/button.css';
 import toggleTokens from '../../generated/component-tokens/toggle.css';
 import styles from './moz-toggle.css';
 
@@ -17,13 +16,7 @@ import styles from './moz-toggle.css';
  * @csspart thumb - The sliding knob.
  */
 export class MozToggle extends MozBaseInputElement {
-  // buttonTokens supply the disabled "on" fill the toggle set doesn't define (see moz-toggle.css).
-  static styles = [
-    ...MozBaseInputElement.styles,
-    toggleTokens,
-    buttonTokens,
-    styles,
-  ];
+  static styles = [...MozBaseInputElement.styles, toggleTokens, styles];
   static inputLayout = 'inline' as const;
   static activatedProperty = 'checked';
 

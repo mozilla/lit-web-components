@@ -9,7 +9,7 @@ import {
 } from '../../base/select-control';
 import shared from '../../base/shared.css';
 import { slotHasContent } from '../../base/slots';
-import buttonTokens from '../../generated/component-tokens/button.css';
+import visualPickerItemTokens from '../../generated/component-tokens/visual-picker-item.css';
 import styles from './moz-visual-picker.css';
 import itemStyles from './moz-visual-picker-item.css';
 
@@ -255,9 +255,7 @@ export class MozVisualPicker extends SelectControlBaseElement {
  * @csspart description - The card's description.
  */
 export class MozVisualPickerItem extends SelectControlItemMixin(MozLitElement) {
-  // buttonTokens carry the fills the card and its radio indicator use; shared
-  // brings box-sizing and --opacity-disabled into the shadow root.
-  static styles = [shared, buttonTokens, radioMark, itemStyles];
+  static styles = [shared, visualPickerItemTokens, radioMark, itemStyles];
 
   /** Value contributed to the group when selected. */
   @property({ reflect: true }) value = '';

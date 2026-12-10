@@ -5,7 +5,6 @@ import { type AttrValue, attrs } from '../../base/attrs';
 import fieldWidth from '../../base/field-width.css';
 import { iconButton } from '../../base/icon-button';
 import { MozBaseInputElement } from '../../base/input-element';
-import inputTokens from '../../generated/component-tokens/input.css';
 import type { IconName } from '../../generated/icons';
 import '../moz-icon/moz-icon';
 import styles from './moz-input-text.css';
@@ -32,12 +31,7 @@ export type InputType = 'text' | 'email' | 'url' | 'tel';
 export class MozInputText<
   T extends HTMLInputElement | HTMLTextAreaElement = HTMLInputElement,
 > extends MozBaseInputElement<T> {
-  static styles = [
-    ...MozBaseInputElement.styles,
-    inputTokens,
-    fieldWidth,
-    styles,
-  ];
+  static styles = [...MozBaseInputElement.styles, fieldWidth, styles];
   static inputLayout = 'block' as const;
 
   /** Fill the container instead of the default 320px width. */

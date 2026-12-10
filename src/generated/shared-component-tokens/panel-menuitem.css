@@ -1,0 +1,11 @@
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --panel-menuitem-border-radius: var(--border-radius-large);
+    --panel-menuitem-margin: 0 var(--panel-menuitem-margin-inline);
+    --panel-menuitem-margin-inline: 8px;
+    --panel-menuitem-padding: var(--panel-menuitem-padding-block) var(--panel-menuitem-padding-inline);
+    --panel-menuitem-padding-block: 8px;
+    --panel-menuitem-padding-inline: 8px;
+  }
+}

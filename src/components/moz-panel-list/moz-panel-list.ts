@@ -5,9 +5,7 @@ import { iconButton } from '../../base/icon-button';
 import { MozLitElement } from '../../base/moz-lit-element';
 import { rovingIndex } from '../../base/roving';
 import shared from '../../base/shared.css';
-import buttonTokens from '../../generated/component-tokens/button.css';
-import panelTokens from '../../generated/component-tokens/panel.css';
-import panelMenuitemTokens from '../../generated/component-tokens/panel-menuitem.css';
+import panelListTokens from '../../generated/component-tokens/panel-list.css';
 import { MozPanelItem } from '../moz-panel-item/moz-panel-item';
 import '../moz-icon/moz-icon';
 import { slotHasContent } from '../../base/slots';
@@ -71,13 +69,7 @@ const clamp = (value: number, min: number, max: number) =>
  *   stays open; swap its contents to the previous view.
  */
 export class MozPanelList extends MozLitElement {
-  static styles = [
-    shared,
-    buttonTokens,
-    panelTokens,
-    panelMenuitemTokens,
-    styles,
-  ];
+  static styles = [shared, panelListTokens, styles];
 
   /** What the panel holds: a list of choices, or arbitrary content. */
   @property({ reflect: true }) type: PanelListType = 'menu';

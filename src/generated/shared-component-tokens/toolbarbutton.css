@@ -1,0 +1,77 @@
+/* Generated from Firefox's web token export (vendor/design-system). Do not edit. */
+@layer acorn.tokens {
+  :host {
+    --toolbarbutton-background-color: transparent;
+    --toolbarbutton-background-color-hover: light-dark(rgba(117, 102, 159, 0.25), rgba(182, 170, 217, 0.25));
+    --toolbarbutton-background-color-active: light-dark(rgba(117, 102, 159, 0.4), rgba(182, 170, 217, 0.4));
+    --toolbarbutton-background-color-disabled: var(--toolbarbutton-background-color);
+    --toolbarbutton-badge-background-color: light-dark(var(--color-red-60), var(--color-red-40));
+    --toolbarbutton-badge-font-size: 10px;
+    --toolbarbutton-badge-max-width: 20px;
+    --toolbarbutton-badge-min-width: 14px;
+    --toolbarbutton-badge-padding-block-end: 1px;
+    --toolbarbutton-badge-padding-inline: 2px;
+    --toolbarbutton-badge-size: 14px;
+    --toolbarbutton-border-radius: var(--button-border-radius);
+    --toolbarbutton-icon-fill: light-dark(var(--color-violet-desaturated-50), var(--color-violet-desaturated-10));
+    --toolbarbutton-icon-fill-hover: var(--toolbarbutton-icon-fill);
+    --toolbarbutton-icon-fill-active: var(--toolbarbutton-icon-fill);
+    --toolbarbutton-icon-fill-disabled: var(--toolbarbutton-icon-fill);
+    --toolbarbutton-icon-fill-attention: var(--color-accent-primary);
+    --toolbarbutton-icon-fill-attention-text: light-dark(var(--color-gray-20), var(--color-gray-90));
+    --toolbarbutton-motion-duration-hover: 100ms;
+    --toolbarbutton-motion-duration-press: 60ms;
+    --toolbarbutton-motion-duration-release: 100ms;
+    --toolbarbutton-motion-easing: var(--motion-easing-standard);
+    --toolbarbutton-motion-scale: 0.95;
+    --toolbarbutton-opacity-disabled: 0.4;
+    --toolbarbutton-outline: var(--border-width) solid var(--toolbarbutton-outline-color);
+    --toolbarbutton-outline-color: transparent;
+    --toolbarbutton-outline-color-hover: transparent;
+    --toolbarbutton-outline-color-active: transparent;
+    --toolbarbutton-outline-color-disabled: transparent;
+    --toolbarbutton-outline-color-selected: var(--toolbarbutton-outline-color-active);
+    --toolbarbutton-outline-offset: -1px;
+    --toolbarbutton-padding-inner: 8px;
+    --toolbarbutton-padding-inner-compact: 6px;
+    --toolbarbutton-padding-inner-narrow: 7px;
+    --toolbarbutton-padding-inner-touch: 9px;
+    --toolbarbutton-padding-inner-touch-narrow: 8px;
+    --toolbarbutton-padding-outer: 2px;
+    --toolbarbutton-padding-outer-narrow: 1px;
+  }
+
+  @media (prefers-contrast) {
+    :host {
+      --toolbarbutton-opacity-disabled: 0.3;
+      --toolbarbutton-outline-color-hover: currentColor;
+      --toolbarbutton-outline-color-active: currentColor;
+    }
+  }
+
+  @media (forced-colors) {
+    :host {
+      --toolbarbutton-background-color: var(--button-background-color);
+      --toolbarbutton-background-color-hover: var(--button-background-color-ghost-hover);
+      --toolbarbutton-background-color-active: var(--button-background-color-ghost-active);
+      --toolbarbutton-background-color-disabled: var(--button-background-color-disabled);
+      --toolbarbutton-icon-fill: var(--button-text-color);
+      --toolbarbutton-icon-fill-hover: var(--button-text-color-ghost-hover);
+      --toolbarbutton-icon-fill-active: var(--button-text-color-ghost-active);
+      --toolbarbutton-icon-fill-disabled: var(--button-text-color-disabled);
+      --toolbarbutton-opacity-disabled: var(--button-opacity-disabled);
+      --toolbarbutton-outline-color: var(--button-border-color);
+      --toolbarbutton-outline-color-hover: var(--button-border-color-hover);
+      --toolbarbutton-outline-color-active: var(--button-border-color-active);
+      --toolbarbutton-outline-color-disabled: var(--button-border-color-disabled);
+      --toolbarbutton-outline-color-selected: SelectedItem;
+    }
+  }
+
+  :host([data-contrast='high']) {
+    --toolbarbutton-opacity-disabled: 0.3;
+    --toolbarbutton-outline-color-hover: currentColor;
+    --toolbarbutton-outline-color-active: currentColor;
+    --toolbarbutton-outline-color-selected: var(--toolbarbutton-outline-color-active);
+  }
+}

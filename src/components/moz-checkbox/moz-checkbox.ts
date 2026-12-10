@@ -3,8 +3,6 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { MozBaseInputElement } from '../../base/input-element';
 import { checkMark, dashMark } from '../../base/marks';
-import buttonTokens from '../../generated/component-tokens/button.css';
-import checkboxTokens from '../../generated/component-tokens/checkbox.css';
 import styles from './moz-checkbox.css';
 
 /**
@@ -19,14 +17,7 @@ import styles from './moz-checkbox.css';
  * @slot nested - Sub-options shown indented; gated by the checked/disabled state.
  */
 export class MozCheckbox extends MozBaseInputElement {
-  // buttonTokens: the checked box shares the primary button's fill, including
-  // its disabled variant (see moz-checkbox.css).
-  static styles = [
-    ...MozBaseInputElement.styles,
-    checkboxTokens,
-    buttonTokens,
-    styles,
-  ];
+  static styles = [...MozBaseInputElement.styles, styles];
   static inputLayout = 'inline' as const;
   static activatedProperty = 'checked';
 
