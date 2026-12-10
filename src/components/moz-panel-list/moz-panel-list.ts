@@ -56,7 +56,9 @@ const clamp = (value: number, min: number, max: number) =>
  * A panel holding anything other than rows and separators — a `<moz-panel-row>`
  * of controls, say — needs `type="slot"`, since those aren't valid children of a
  * menu. It keeps the surface, the anchoring and the dismiss handling, but drops
- * the menu role and its arrow-key model for plain tab order.
+ * the menu role and its arrow-key model for plain tab order: opening focuses
+ * its first focusable control, Tab and Shift+Tab move through its contents, and
+ * it closes once focus leaves it.
  *
  * @slot - `<moz-panel-item>` rows, `<hr>` separators, and subheadings.
  * @slot heading - header title content (overrides the `heading` attribute).
@@ -123,6 +125,7 @@ export class MozPanelList extends MozLitElement {
   @state() private hasHeaderEnd = false;
 
   #anchorEl: HTMLElement | null = null;
+  #anchorPressed = false;
   #openedByHover = false;
   #resizeObserver?: ResizeObserver;
 
@@ -257,6 +260,7 @@ export class MozPanelList extends MozLitElement {
 
   #onHide() {
     const anchor = this.#anchorEl;
+    this.#anchorPressed = false;
     if (this.#floating) {
       this.#removeDismissListeners();
       this.removeAttribute('showing');
@@ -369,6 +373,7 @@ export class MozPanelList extends MozLitElement {
 
   #addDismissListeners() {
     this.addEventListener('click', this.#onClick);
+    this.addEventListener('focusout', this.#onFocusOut);
     document.addEventListener('keydown', this.#onKeydown);
     document.addEventListener('pointerdown', this.#onPointerDown, true);
     window.addEventListener('resize', this.#onViewportChange);
@@ -378,6 +383,7 @@ export class MozPanelList extends MozLitElement {
 
   #removeDismissListeners() {
     this.removeEventListener('click', this.#onClick);
+    this.removeEventListener('focusout', this.#onFocusOut);
     document.removeEventListener('keydown', this.#onKeydown);
     document.removeEventListener('pointerdown', this.#onPointerDown, true);
     window.removeEventListener('resize', this.#onViewportChange);
@@ -395,10 +401,23 @@ export class MozPanelList extends MozLitElement {
 
   #onPointerDown = (event: Event) => {
     const path = event.composedPath();
+    this.#anchorPressed = !!this.#anchorEl && path.includes(this.#anchorEl);
     // The anchor is excluded so its own click can close the list through
     // toggle(), instead of this closing it first and the click reopening it.
-    if (path.includes(this)) return;
-    if (this.#anchorEl && path.includes(this.#anchorEl)) return;
+    if (path.includes(this) || this.#anchorPressed) return;
+    this.hide();
+  };
+
+  #onFocusOut = (event: FocusEvent) => {
+    // A menu closes on Tab instead (see #onKeydown).
+    if (this.#isMenu) return;
+    // No relatedTarget means focus went nowhere in the page, such as a click on
+    // the panel's own padding; leaving the window is #onWindowBlur's job.
+    const next = event.relatedTarget;
+    if (!(next instanceof Node) || this.contains(next)) return;
+    // Pressing the anchor focuses it before its click reaches toggle(), and
+    // the same exclusion as #onPointerDown applies.
+    if (this.#anchorPressed && this.#anchorEl?.contains(next)) return;
     this.hide();
   };
 
@@ -419,7 +438,8 @@ export class MozPanelList extends MozLitElement {
     // document listener; the submenu, as the innermost menu, owns it.
     if (this.#items.some((item) => item.submenuOpen)) return;
 
-    if (event.key === 'Escape' || event.key === 'Tab') {
+    // A slot panel lets Tab move through its contents, closing on focusout.
+    if (event.key === 'Escape' || (event.key === 'Tab' && this.#isMenu)) {
       // Escape is consumed; Tab is not, so focus moves on from the anchor
       // hide() has just restored it to.
       if (event.key === 'Escape') event.preventDefault();
@@ -482,15 +502,28 @@ export class MozPanelList extends MozLitElement {
    * reach it at all.
    */
   #focusFirst() {
-    const item = this.#focusableItems[0];
+    const item = this.#isMenu ? this.#focusableItems[0] : undefined;
     if (item) {
       item.focus();
       return;
     }
-    const focusable = this.querySelector<HTMLElement>(
-      'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"]), moz-button:not([disabled])',
-    );
-    focusable?.focus();
+    // Otherwise the first control in tab order. Trying each element in turn
+    // finds custom elements that only take focus through their shadow root
+    // (delegatesFocus, a focus() override), which no selector can identify.
+    // `tabindex="-1"` is skipped: focusable, but deliberately out of tab order,
+    // like the unselected items of a roving group.
+    const slot =
+      this.renderRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
+    const candidates = (
+      slot?.assignedElements({ flatten: true }) ?? []
+    ).flatMap((el) => [el, ...el.querySelectorAll('*')]);
+    const root = this.getRootNode() as Document | ShadowRoot;
+    for (const el of candidates) {
+      if (!(el instanceof HTMLElement) || el.getAttribute('tabindex') === '-1')
+        continue;
+      el.focus();
+      if (this.contains(root.activeElement)) return;
+    }
   }
 
   #focusedItem(items: MozPanelItem[]): MozPanelItem | null {

@@ -5,6 +5,7 @@ import { logEvents } from '../../../.storybook/story-actions';
 import './moz-panel-list';
 import '../moz-button/moz-button';
 import '../moz-panel-item/moz-panel-item';
+import '../moz-segmented-control/moz-segmented-control';
 import type { MozPanelItem } from '../moz-panel-item/moz-panel-item';
 import type { MozPanelList } from './moz-panel-list';
 
@@ -658,5 +659,92 @@ export const SlotTypeIsNotAMenu: Story = {
     await userEvent.keyboard('{Escape}');
     await hidden;
     expect(list.open).toBe(false);
+  },
+};
+
+// Interaction test: a slot panel is plain tab order. Opening focuses its first
+// control even when rows follow it, Tab doesn't close it, and focus leaving the
+// panel does — except for a press on the anchor, which toggles it instead.
+export const SlotTypeTabOrder: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => html`
+    <moz-button menu-id="account">Account</moz-button>
+    <moz-panel-list id="account" type="slot" label="Account">
+      <moz-button id="profile">Manage profile</moz-button>
+      <hr />
+      <h2>Website appearance</h2>
+      <moz-segmented-control label="Website appearance" value="light">
+        <moz-segmented-control-item value="light" label="Light" icon-start="sun" icon-only></moz-segmented-control-item>
+        <moz-segmented-control-item value="dark" label="Dark" icon-start="moon" icon-only></moz-segmented-control-item>
+      </moz-segmented-control>
+      <hr />
+      <moz-panel-item href="#">Manage API keys</moz-panel-item>
+    </moz-panel-list>
+    <button id="outside">Outside</button>
+  `,
+  play: async ({ canvasElement }) => {
+    const { trigger, list } = await open(canvasElement);
+    const profile = canvasElement.querySelector('#profile') as HTMLElement;
+    const light = canvasElement.querySelector(
+      'moz-segmented-control-item',
+    ) as HTMLElement;
+    const outside = canvasElement.querySelector('#outside') as HTMLElement;
+
+    await waitFor(() => expect(document.activeElement).toBe(profile));
+
+    profile.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    light.focus();
+    await settle();
+    expect(list.open).toBe(true);
+
+    // Shift+Tab back onto the anchor is focus leaving, not a press on it.
+    let hidden = settled(list, 'hidden');
+    control(trigger).focus();
+    await hidden;
+    expect(list.open).toBe(false);
+
+    const shown = settled(list, 'shown');
+    await userEvent.click(control(trigger));
+    await shown;
+
+    // Tabbing out keeps focus where it went rather than reclaiming it.
+    hidden = settled(list, 'hidden');
+    outside.focus();
+    await hidden;
+    expect(document.activeElement).toBe(outside);
+
+    // The anchor's own click still closes an open panel.
+    await userEvent.click(control(trigger));
+    await waitFor(() => expect(list.open).toBe(true));
+    await userEvent.click(control(trigger));
+    await waitFor(() => expect(list.open).toBe(false));
+  },
+};
+
+// Interaction test: opening a slot panel skips controls that are out of tab
+// order, so a roving group gets focus on its selected item, not its first.
+export const SlotTypeFocusesTabStop: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => html`
+    <moz-button menu-id="theme">Theme</moz-button>
+    <moz-panel-list id="theme" type="slot" label="Theme">
+      <moz-segmented-control label="Website appearance" value="dark">
+        <moz-segmented-control-item value="light" label="Light" icon-start="sun" icon-only></moz-segmented-control-item>
+        <moz-segmented-control-item value="dark" label="Dark" icon-start="moon" icon-only></moz-segmented-control-item>
+      </moz-segmented-control>
+    </moz-panel-list>
+  `,
+  play: async ({ canvasElement }) => {
+    await open(canvasElement);
+    const dark = canvasElement.querySelector(
+      'moz-segmented-control-item[value="dark"]',
+    );
+    await waitFor(() => expect(document.activeElement).toBe(dark));
   },
 };
