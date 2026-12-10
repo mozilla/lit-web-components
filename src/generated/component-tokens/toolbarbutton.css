@@ -20,11 +20,16 @@
   --toolbarbutton-outline-color: transparent;
   --toolbarbutton-outline-color-disabled: transparent;
   --toolbarbutton-outline-offset: -1px;
+  --toolbarbutton-motion-duration-hover: 100ms;
+  --toolbarbutton-motion-duration-press: 60ms;
+  --toolbarbutton-motion-duration-release: 100ms;
+  --toolbarbutton-motion-scale: 0.95;
   --toolbarbutton-badge-background-color: light-dark(var(--color-red-60), var(--color-red-40));
   --toolbarbutton-icon-fill: light-dark(var(--color-violet-desaturated-50), var(--color-violet-desaturated-10));
   --toolbarbutton-icon-fill-attention-text: light-dark(var(--color-gray-20), var(--color-gray-90));
   --toolbarbutton-background-color-disabled: var(--toolbarbutton-background-color);
   --toolbarbutton-outline: var(--border-width) solid var(--toolbarbutton-outline-color);
+  --toolbarbutton-motion-easing: var(--motion-easing-standard);
   --toolbarbutton-icon-fill-hover: var(--toolbarbutton-icon-fill);
   --toolbarbutton-icon-fill-active: var(--toolbarbutton-icon-fill);
   --toolbarbutton-icon-fill-disabled: var(--toolbarbutton-icon-fill);
