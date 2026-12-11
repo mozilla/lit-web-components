@@ -21,7 +21,11 @@ const config: StorybookConfig = {
     name: '@storybook/web-components-vite',
     options: {},
   },
-  managerHead: (head) => `${head}<link rel="icon" href="${favicon}" />`,
+  // The description steers the LLM-written summary and tags on Quick's site
+  // index, which otherwise only sees the manager's sidebar text.
+  managerHead: (head) => `${head}
+    <meta name="description" content="Docs and live examples for @mozilla/lit-web-components: Mozilla Nova-styled Acorn web components built with Lit and TypeScript, using Firefox's design tokens, icons and illustrations." />
+    <link rel="icon" href="${favicon}" />`,
   // CSS handling (litCssPlugin for component `*.css` imports, plus the
   // LightningCSS config that preserves `light-dark()`) lives in the root
   // vite.config.ts, which Storybook's Vite builder loads and merges.
