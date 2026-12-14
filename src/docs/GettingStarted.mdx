@@ -50,11 +50,12 @@ import { MozButton } from '@mozilla/lit-web-components/react';
 
 ## Theming
 
-`color-scheme: light dark` is the document default, so the tokens follow the OS
-with no JavaScript. Wrap a subtree in `<moz-provider>` to pin it instead, or to
-supply locale and high-contrast state.
+The tokens follow the OS with no JavaScript. Set `data-theme="light"` or
+`"dark"` on `<html>` to force a scheme for the page. Wrap a subtree in
+`<moz-provider>` to pin it, or to supply locale and high-contrast state.
 
 ```html
+<html data-theme="dark">…</html>
 <moz-provider theme="dark">…</moz-provider>
 ```
 

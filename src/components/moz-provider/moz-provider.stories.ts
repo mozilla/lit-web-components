@@ -22,10 +22,25 @@ const surface = `
   border-radius: var(--border-radius-medium, 8px);
 `;
 
+// Custom properties read back as text, so resolve the expected value through a
+// real background to compare like with like.
+const resolved = (value: string) => {
+  const probe = document.createElement('div');
+  probe.style.backgroundColor = value;
+  document.body.append(probe);
+  const color = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return color;
+};
+
+const canvasOf = (root: HTMLElement) =>
+  getComputedStyle(root.querySelector<HTMLElement>('.surface')!)
+    .backgroundColor;
+
 export const Dark: Story = {
   render: () => html`
     <moz-provider class="subject" theme="dark">
-      <div style=${surface}>Dark theme subtree</div>
+      <div class="surface" style=${surface}>Dark theme subtree</div>
     </moz-provider>
   `,
   play: async ({ canvasElement }) => {
@@ -33,15 +48,17 @@ export const Dark: Story = {
       'moz-provider.subject',
     )!;
     await provider.updateComplete;
-    // theme drives color-scheme so the token layer's light-dark() resolves dark.
-    expect(provider.style.colorScheme).toBe('dark');
+    // Storybook's decorator wraps every story in its own provider, so this also
+    // covers a nested provider overriding an outer one.
+    expect(getComputedStyle(provider).colorScheme).toBe('dark');
+    expect(canvasOf(canvasElement)).toBe(resolved('var(--color-gray-85)'));
   },
 };
 
 export const Light: Story = {
   render: () => html`
     <moz-provider class="subject" theme="light">
-      <div style=${surface}>Light theme subtree</div>
+      <div class="surface" style=${surface}>Light theme subtree</div>
     </moz-provider>
   `,
   play: async ({ canvasElement }) => {
@@ -49,7 +66,8 @@ export const Light: Story = {
       'moz-provider.subject',
     )!;
     await provider.updateComplete;
-    expect(provider.style.colorScheme).toBe('light');
+    expect(getComputedStyle(provider).colorScheme).toBe('light');
+    expect(canvasOf(canvasElement)).toBe(resolved('var(--color-gray-05)'));
   },
 };
 
@@ -78,5 +96,43 @@ export const HighContrast: Story = {
     // ...and each consuming component reflects it onto its own host so its
     // :host([data-contrast='high']) token overrides win.
     expect(button.getAttribute('data-contrast')).toBe('high');
+  },
+};
+
+export const AutoInheritsPageTheme: Story = {
+  render: () => html`
+    <moz-provider class="subject" theme="auto">
+      <div class="surface" style=${surface}>Follows the page's data-theme</div>
+    </moz-provider>
+  `,
+  play: async ({ canvasElement }) => {
+    const provider = canvasElement.querySelector<MozProvider>(
+      'moz-provider.subject',
+    )!;
+    await provider.updateComplete;
+    document.documentElement.dataset.theme = 'dark';
+    try {
+      expect(canvasOf(canvasElement)).toBe(resolved('var(--color-gray-85)'));
+    } finally {
+      delete document.documentElement.dataset.theme;
+    }
+  },
+};
+
+export const DarkInsideHighContrast: Story = {
+  render: () => html`
+    <moz-provider contrast="high">
+      <moz-provider class="subject" theme="dark">
+        <div class="surface" style=${surface}>Dark, high-contrast subtree</div>
+      </moz-provider>
+    </moz-provider>
+  `,
+  play: async ({ canvasElement }) => {
+    const provider = canvasElement.querySelector<MozProvider>(
+      'moz-provider.subject',
+    )!;
+    await provider.updateComplete;
+    // High contrast must survive the inner provider's theme redeclarations.
+    expect(canvasOf(canvasElement)).toBe(resolved('#000'));
   },
 };
