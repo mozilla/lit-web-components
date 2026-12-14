@@ -55,7 +55,7 @@ vendor/                          Committed upstream copies (the build inputs)
   design-system/                 Vendored Firefox web token CSS (+ VENDOR.json)
   icons/                         Vendored Firefox SVGs (+ VENDOR.json)
 scripts/
-  tokens/build.ts                Token post-processing (contrast layer, TS outputs)
+  tokens/build.ts                Token post-processing (theme + contrast layers, TS outputs)
   icons/build.ts                 Icon pipeline
   vendor.ts                      Refresh vendor/ from a Firefox checkout
   clean.ts / copy-assets.ts      Build helpers
@@ -71,14 +71,17 @@ Input: `vendor/design-system/`, a copy of Firefox's `toolkit/themes/shared/desig
 
 The build only adds what the export lacks:
 
-- An app-driven `[data-contrast='high']` layer (`:host([data-contrast='high'])` in component files), mirroring each file's `@media (prefers-contrast)` overrides. Tokens that reference an overridden token are redeclared there too, because a custom property substitutes `var()` where it is declared — inherited from `:root`, it would keep its normal-contrast value.
+- The page-level `color-scheme` rules (`:root`, `:root[data-theme]`); see [Theming](#theming-light-and-dark).
+- `<moz-provider>`'s theme layer: every token that transitively holds a `light-dark()`, redeclared so it resolves against the provider's scheme; see [Theming](#theming-light-and-dark).
+- An app-driven `[data-contrast='high']` layer, mirroring each file's `@media (prefers-contrast)` overrides. Tokens that reference an overridden token are redeclared there too, because a custom property substitutes `var()` where it is declared — inherited from higher up, it would keep its normal-contrast value.
 - `tokens.ts` (a typed token map with fully resolved values, plus `TokenName`) and `icon-options.ts` (the `IconSize` and `IconColor` scales, so `moz-icon`'s props cannot drift from the tokens).
 
 Output:
 
-- `tokens.css`: on `:root`, the foundation tokens plus the component tokens Firefox shares across widgets (`--button-*`, `--card-*`, `--input-*`, `--link-*`, `--panel-*`, …), with `@media (prefers-contrast)` and `@media (forced-colors)` layers and the `[data-contrast='high']` layer.
-- `all-tokens.css`: `tokens.css` plus every component's tokens, all at `:root`.
-- `component-tokens/<name>.css`: tokens Firefox scopes to one widget's `:host` (`--toggle-*`, `--badge-*`, …), with their own accessibility layers. The component imports it as a `CSSResult` via vite-plugin-lit-css, same as its `<name>.css`.
+- `tokens.css`: on `:root`, the foundation tokens plus the component tokens Firefox shares across widgets (`--button-*`, `--card-*`, `--input-*`, `--link-*`, `--panel-*`, …), with `@media (prefers-contrast)` and `@media (forced-colors)` layers, plus the page `color-scheme` rules.
+- `provider-tokens.css`: the provider's theme and `[data-contrast='high']` layers for the `tokens.css` set, as `:host` rules. `moz-provider` adopts it as a shadow stylesheet.
+- `all-tokens.css`: `tokens.css` plus every component's tokens, all at `:root`. The extra component tokens get their provider theme and contrast layers as document-level `moz-provider` rules.
+- `component-tokens/<name>.css`: tokens Firefox scopes to one widget's `:host` (`--toggle-*`, `--badge-*`, …), with their own accessibility layers (`:host([data-contrast='high'])` for the app-driven one). The component imports it as a `CSSResult` via vite-plugin-lit-css, same as its `<name>.css`.
 - `shared-component-tokens/<name>.css`: the shared tokens from `tokens.css`, split back out per component (`button.css`, `card.css`, …) as `:host` files. Every component used to ship its tokens this way in `dist/tokens/`, so these keep those files working for consumers. Our components don't import them.
 - `tokens.ts` and `icon-options.ts`, as above.
 
@@ -101,13 +104,14 @@ Two workflows handle drift in CI (not the standard pipeline): the nightly `upstr
 
 ## Theming (light and dark)
 
-Every Firefox ESR must work, and ESR 115 predates `light-dark()`, so every pipeline (lib, Storybook, both Vitest configs, examples) shares `cssOptions` from `litcss.ts`, which has Lightning CSS lower `light-dark(a, b)` into `var(--lightningcss-light, a) var(--lightningcss-dark, b)`. Wherever a stylesheet declares `color-scheme`, Lightning also emits the two switch properties, with a `prefers-color-scheme` media query for `light dark`. `scripts/copy-assets.ts` lowers the global stylesheets the same way, since they skip Vite, and `scripts/check-light-dark.ts` fails the build if a native `light-dark()` reaches `dist/` (outside the verbatim `dist/acorn/`).
+Every Firefox ESR must work, and ESR 115 predates `light-dark()`, so every pipeline (lib, Storybook, both Vitest configs, examples) shares `cssOptions` from `litcss.ts`, which has Lightning CSS lower `light-dark(a, b)` into `var(--lightningcss-light, a) var(--lightningcss-dark, b)`. Wherever a stylesheet declares `color-scheme`, Lightning also emits the two switch properties, with a `prefers-color-scheme` media query for `light dark`. `scripts/copy-assets.ts` lowers the global stylesheets the same way, since they skip Vite, and `scripts/check-light-dark.ts` fails the build if a native `light-dark()` reaches `dist/` (outside the verbatim `dist/acorn/`). `scripts/check-css-vars.ts` also runs in the build and fails on a `var()` (without a fallback) that nothing defines.
 
 The switches are plain inherited custom properties, so the rest follows from where they're set:
 
 - **Page:** the token layer sets `color-scheme: light dark` on `:root` (follow the OS), and `:root[data-theme='light' | 'dark']` forces a scheme. These rules live in the generated `tokens.css` / `all-tokens.css`, not `base.css`: the lowered tokens are invalid without the switches, and an unlayered `base.css` rule would beat `data-theme`.
 - **Subtree:** `<moz-provider>` declares `color-scheme` in `:host([theme])` rules, never inline, because only stylesheet rules get compiled into switches. `auto` declares nothing, so it inherits the page's or an outer provider's scheme. The switches inherit into its light DOM and into nested shadow roots, so lowered component styles resolve per subtree.
-- **Tokens:** a custom property substitutes `var()` where it's declared, so a token on `:root` resolves against `:root`'s switches. `themeBlock` in `scripts/tokens/build.ts` redeclares every token that transitively holds a `light-dark()` (media variants included) on `moz-provider`, where it resolves against the provider's switches. The contrast block comes after it and also matches providers nested inside a high-contrast one, so high contrast still wins.
+- **Tokens:** a custom property substitutes `var()` where it's declared, so a token on `:root` resolves against `:root`'s switches. `scripts/tokens/build.ts` emits `provider-tokens.css`, which redeclares every token that transitively holds a `light-dark()` (media variants included) on the provider's `:host`, where it resolves against the provider's switches. It's a shadow stylesheet rather than a document rule so it reaches providers inside other shadow roots, and a consumer's `moz-provider { … }` override still wins because outer-tree rules beat `:host`. The `:host([data-contrast='high'])` block comes after it, so high contrast still wins.
+- **Context:** the provider resolves `auto` before passing it on (its own theme, else an outer provider's, else the page's `data-theme`), so JS consumers like `moz-illustration` agree with the CSS and only fall back to `prefers-color-scheme` for a true `auto`.
 
 Consumers' own builds can't break this, since no `light-dark()` is left to rewrite. The cost is that a consumer's `:root` override of a color token doesn't reach inside a provider (the README says to override on `:root, moz-provider`), and setting `color-scheme` outside these rules doesn't switch the tokens.
 
@@ -116,7 +120,7 @@ Consumers' own builds can't break this, since no `light-dark()` is left to rewri
 High contrast is available two ways:
 
 - OS-driven, automatically, through upstream's `@media (prefers-contrast)` and `@media (forced-colors)` layers (`:root` and component `:host`). The bare `(prefers-contrast)` query matches `less` and `custom` as well as `more`.
-- App-driven, through `<moz-provider contrast="high">`. The provider sets a `data-contrast` attribute, and `MozLitElement` reflects it onto each component host so the component's own `:host([data-contrast='high'])` overrides apply. The `:root` overrides match only the outermost `data-contrast` element (the provider) and reach components by inheritance; matching every reflected host would override the component's own `:host` declarations. The app trigger uses the prefers-contrast set only. forced-colors stays `@media`-only, because its system colors are meant to be controlled by the OS.
+- App-driven, through `<moz-provider contrast="high">`. The provider sets a `data-contrast` attribute, and `MozLitElement` reflects it onto each component host so the component's own `:host([data-contrast='high'])` overrides apply. The provider's own shadow stylesheet carries the foundation overrides under `:host([data-contrast='high'])`, and they reach components by inheritance. A provider nested in a high-contrast one consumes that context and sets `data-contrast` on itself, so its theme redeclarations don't reset its subtree. The app trigger uses the prefers-contrast set only. forced-colors stays `@media`-only, because its system colors are meant to be controlled by the OS.
 
 ## Component status badges
 

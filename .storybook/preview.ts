@@ -28,9 +28,7 @@ const preview: Preview = {
       },
     },
     contrast: {
-      // Preview approximation: high contrast applies prefers-contrast AND
-      // forced-colors together (they ship as separate @media layers in prod).
-      description: 'High contrast (prefers-contrast + forced-colors)',
+      description: 'High contrast (app-driven, via <moz-provider contrast>)',
       toolbar: {
         title: 'Contrast',
         icon: 'contrast',

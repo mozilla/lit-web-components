@@ -8,14 +8,10 @@ import {
 import { join } from 'node:path';
 
 // Turn Firefox's vendored web token export into src/generated. The CSS values
-// are upstream's, verbatim; this only adds what the export lacks:
-//   - the page-level color-scheme switch and the per-provider theme layer
-//     (see themeBlock),
-//   - an app-driven `[data-contrast='high']` layer (see contrastBlock),
-//   - shared-component-tokens/<c>.css, the legacy per-component files,
-//   - tokens.ts (typed token map) and icon-options.ts (moz-icon's scales).
+// are upstream's, verbatim; DEVELOPMENT.md's Tokens section lists what this
+// adds and why.
 //
-//   vendor/design-system/acorn-tokens.css      -> tokens.css
+//   vendor/design-system/acorn-tokens.css      -> tokens.css, provider-tokens.css
 //   vendor/design-system/acorn-tokens-all.css  -> all-tokens.css
 //   vendor/design-system/components/<c>.css    -> component-tokens/<c>.css
 
@@ -102,21 +98,13 @@ const TRUE_BLACK_WHITE: Record<string, string> = {
   CanvasText: 'light-dark(#000, #fff)',
 };
 
-// <moz-provider contrast="high"> sets data-contrast on itself, and
-// MozLitElement reflects it onto each component host. Mirror the
-// prefers-contrast overrides under that attribute. forced-colors stays
-// @media-only: its system colours are the OS's to control.
+// Mirror the prefers-contrast overrides for [data-contrast='high']. forced-colors
+// stays @media-only: its system colours are the OS's to control.
 //
 // Every token that (transitively) references an overridden one is redeclared
 // too: a custom property substitutes var() where it's declared, so one resolved
 // higher up and inherited would keep its normal-contrast value.
-//
-// At document level, match only the outermost data-contrast element (the
-// provider). Matching reflected hosts too would override their own :host
-// declarations (e.g. a selected chip's `--icon-color: currentColor`), since
-// outer-tree rules beat :host ones.
-function contrastBlock({ selector, base, contrast }: TokenFile): string {
-  if (!contrast.size) return '';
+function contrastDecls({ base, contrast }: TokenFile): Map<string, string> {
   const lines = new Map<string, string>();
   for (const [name, value] of contrast) {
     lines.set(name, TRUE_BLACK_WHITE[value] ?? value);
@@ -130,14 +118,7 @@ function contrastBlock({ selector, base, contrast }: TokenFile): string {
       grew = true;
     }
   }
-  // A provider nested inside a high-contrast one is matched too, or its
-  // themeBlock redeclarations would reset its subtree to normal contrast.
-  const target =
-    selector === ':root'
-      ? "[data-contrast='high']:not(:where([data-contrast='high']) *),\n  :where([data-contrast='high']) moz-provider"
-      : ":host([data-contrast='high'])";
-  const body = [...lines].map(([n, v]) => `    ${n}: ${v};`).join('\n');
-  return `\n  ${target} {\n${body}\n  }\n`;
+  return lines;
 }
 
 const declBlock = (
@@ -147,16 +128,17 @@ const declBlock = (
 ) =>
   `${indent}${selector} {\n${[...decls].map(([n, v]) => `${indent}  ${n}: ${v};`).join('\n')}\n${indent}}\n`;
 
-// A lowered `light-dark()` resolves against the `--lightningcss-*` switches of
-// the element that declares it, so a provider's color-scheme can't reach tokens
-// on :root. Redeclare every token that (transitively) holds one on
-// moz-provider, media variants included. See DEVELOPMENT.md's Theming section.
-//
-// The :root color-scheme rules are here, not in base.css: the lowered tokens
-// are invalid without them, and an unlayered base.css rule would beat
-// data-theme.
-function themeBlock({ selector, base, contrast, forced }: TokenFile): string {
-  if (selector !== ':root') return '';
+const without = (decls: Map<string, string>, skip: Set<string>) =>
+  new Map([...decls].filter(([n]) => !skip.has(n)));
+
+function contrastBlock(tokens: TokenFile, selector: string, indent = '  ') {
+  const decls = contrastDecls(tokens);
+  return decls.size ? `\n${declBlock(selector, decls, indent)}` : '';
+}
+
+// Every token that (transitively) holds a light-dark(), media variants included:
+// the ones a provider must redeclare to theme them (DEVELOPMENT.md, Theming).
+function themeDecls({ base, contrast, forced }: TokenFile) {
   const all = [base, contrast, forced];
   const names = new Set<string>();
   for (const decls of all) {
@@ -177,7 +159,33 @@ function themeBlock({ selector, base, contrast, forced }: TokenFile): string {
   }
   const pick = (decls: Map<string, string>) =>
     new Map([...decls].filter(([n]) => names.has(n)));
-  let out = `
+  return { base: pick(base), contrast: pick(contrast), forced: pick(forced) };
+}
+
+const mediaBlocks = (
+  selector: string,
+  {
+    contrast,
+    forced,
+  }: { contrast: Map<string, string>; forced: Map<string, string> },
+  indent = '  ',
+) =>
+  (
+    [
+      ['(prefers-contrast)', contrast],
+      ['(forced-colors)', forced],
+    ] as const
+  )
+    .filter(([, decls]) => decls.size)
+    .map(
+      ([query, decls]) =>
+        `\n${indent}@media ${query} {\n${declBlock(selector, decls, `${indent}  `)}${indent}}\n`,
+    )
+    .join('');
+
+// Here, not in base.css: the lowered tokens are invalid without these, and an
+// unlayered base.css rule would beat data-theme.
+const SCHEME_BLOCK = `
   :root {
     color-scheme: light dark;
   }
@@ -189,29 +197,23 @@ function themeBlock({ selector, base, contrast, forced }: TokenFile): string {
   :root[data-theme='dark'] {
     color-scheme: dark;
   }
-
-${declBlock('moz-provider', pick(base))}`;
-  for (const [query, decls] of [
-    ['(prefers-contrast)', contrast],
-    ['(forced-colors)', forced],
-  ] as const) {
-    const picked = pick(decls);
-    if (picked.size) {
-      out += `\n  @media ${query} {\n${declBlock('moz-provider', picked, '    ')}  }\n`;
-    }
-  }
-  return out;
-}
+`;
 
 // Swap upstream's "run `mach buildtokens`" banner for ours (the MPL notice
-// stays) and append the theme and contrast layers inside the closing @layer
-// brace. Contrast comes last so it wins on a provider that has both.
-function emit(css: string, file: string, preamble = ''): TokenFile {
+// stays) and append `extra` inside the closing @layer brace.
+function emit(
+  css: string,
+  file: string,
+  {
+    preamble = '',
+    extra = () => '',
+  }: { preamble?: string; extra?: (tokens: TokenFile) => string } = {},
+): TokenFile {
   const tokens = read(css, file);
   const body = css
     .replace(/\/\* DO NOT EDIT[\s\S]*?\*\/\n*/, '')
     .replace('@layer', `${HEADER}\n${preamble}@layer`)
-    .replace(/\}\s*$/, `${themeBlock(tokens)}${contrastBlock(tokens)}}\n`);
+    .replace(/\}\s*$/, `${extra(tokens)}}\n`);
   writeFileSync(join(OUT, file), body);
   return tokens;
 }
@@ -223,13 +225,43 @@ mkdirSync(join(OUT, 'component-tokens'));
 const foundation = emit(
   readFileSync(join(VENDOR, 'acorn-tokens.css'), 'utf8'),
   'tokens.css',
+  { extra: () => SCHEME_BLOCK },
 );
+
+// Contrast comes last so it wins on a provider that has both.
+const providerTheme = themeDecls(foundation);
+writeFileSync(
+  join(OUT, 'provider-tokens.css'),
+  `${HEADER}\n${declBlock(':host', providerTheme.base, '')}${mediaBlocks(':host', providerTheme, '')}${contrastBlock(foundation, ":host([data-contrast='high'])", '')}`,
+);
+
+// all-tokens.css also puts every component's tokens (--toggle-*, --badge-*,
+// …) on :root. provider-tokens.css only carries the tokens.css set, so inside a
+// provider these would keep their :root, page-scheme values. Redeclare them on
+// moz-provider from the document instead; unlike provider-tokens.css, that
+// doesn't reach a provider inside a shadow root.
+//
+// Contrast matches the provider by name, not any [data-contrast='high']:
+// components reflect that attribute too, and a document rule would beat their
+// own :host declarations (e.g. a selected chip's `--icon-color: currentColor`).
 emit(
   readFileSync(join(VENDOR, 'acorn-tokens-all.css'), 'utf8'),
   'all-tokens.css',
-  `/* Opt-in: tokens.css plus every component's tokens at :root. Use when you
+  {
+    preamble: `/* Opt-in: tokens.css plus every component's tokens at :root. Use when you
    need component-level custom properties (e.g. --toggle-*, --badge-*) in your
    own app, outside the components. */\n`,
+    extra: (all) => {
+      const skip = new Set(foundation.base.keys());
+      const theme = themeDecls(all);
+      const extraTheme = {
+        contrast: without(theme.contrast, skip),
+        forced: without(theme.forced, skip),
+      };
+      const extraContrast = without(contrastDecls(all), skip);
+      return `${SCHEME_BLOCK}\n${declBlock('moz-provider', without(theme.base, skip))}${mediaBlocks('moz-provider', extraTheme)}\n${declBlock("moz-provider[data-contrast='high']", extraContrast)}`;
+    },
+  },
 );
 
 const componentFiles = readdirSync(join(VENDOR, 'components')).filter((f) =>
@@ -240,14 +272,12 @@ for (const f of componentFiles) {
   emit(
     readFileSync(join(VENDOR, 'components', f), 'utf8'),
     join('component-tokens', `${name}.css`),
+    { extra: (t) => contrastBlock(t, ":host([data-contrast='high'])") },
   );
 }
 
-// Before we adopted upstream's export, every component's tokens shipped as its
-// own :host file in dist/tokens/. Upstream puts the tokens shared across
-// widgets on :root, so split those back out by name prefix to keep the old
-// files working for consumers. Our components don't import these; they inherit
-// the :root tokens.
+// The legacy per-component :host files (DEVELOPMENT.md, Tokens), split back out
+// of the :root set by name prefix. Our components don't import these.
 const SHARED_COMPONENTS = [
   'button',
   'card',
@@ -299,7 +329,7 @@ for (const component of SHARED_COMPONENTS) {
   }
   writeFileSync(
     join(OUT, 'shared-component-tokens', `${component}.css`),
-    `${HEADER}\n@layer acorn.tokens {\n${body}${contrastBlock(tokens)}}\n`,
+    `${HEADER}\n@layer acorn.tokens {\n${body}${contrastBlock(tokens, ":host([data-contrast='high'])")}}\n`,
   );
 }
 
@@ -381,5 +411,5 @@ export type IconColor = (typeof iconColors)[number];
 );
 
 console.log(
-  `tokens built -> ${OUT}/{tokens,all-tokens}.css, tokens.ts, icon-options.ts + ${componentFiles.length} component-tokens + ${SHARED_COMPONENTS.length} shared-component-tokens files`,
+  `tokens built -> ${OUT}/{tokens,all-tokens,provider-tokens}.css, tokens.ts, icon-options.ts + ${componentFiles.length} component-tokens + ${SHARED_COMPONENTS.length} shared-component-tokens files`,
 );
