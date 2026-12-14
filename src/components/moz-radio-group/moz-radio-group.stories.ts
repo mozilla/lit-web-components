@@ -80,10 +80,10 @@ export const Horizontal: Story = { args: { orientation: 'horizontal' } };
 
 export const Disabled: Story = { args: { disabled: true } };
 
-// Required marks the legend and reports validity at the group level.
+/** Required marks the legend and reports validity at the group level. */
 export const Required: Story = { args: { required: true, value: undefined } };
 
-// Each option can take an access key, underlined in its label.
+/** Each option can take an access key, underlined in its label. */
 export const WithAccessKey: Story = {
   render: () => html`
     <moz-radio-group label="Update channel" name="channel" value="release">

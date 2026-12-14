@@ -7,8 +7,7 @@ fieldset {
   flex-direction: column;
   gap: var(--space-small);
 
-  /* A fieldset defaults to min-inline-size: min-content; reset it so it follows
-   * the group's width. */
+  /* See moz-fieldset.css. */
   min-inline-size: 0;
   margin: 0;
   padding: 0;

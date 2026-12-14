@@ -90,7 +90,8 @@ export class MozRadioGroup extends SelectControlBaseElement {
     }
   }
 
-  // Runs on connect and slot changes (via the base), before super wires up name/position/selection.
+  // Runs on connect and slot changes (via the base), before super wires up
+  // name/position/selection.
   override syncStateToChildElements(): void {
     const current = new Set(this.#radios);
     // Hand container-owned state back to any option that left the group, so it
@@ -131,7 +132,8 @@ export class MozRadioGroup extends SelectControlBaseElement {
     this.requestUpdate();
   }
 
-  // Radios in separate shadow roots can't do native radiogroup validation, so the group owns it; a disabled group is barred from validation, matching native.
+  // Radios in separate shadow roots can't do native radiogroup validation, so
+  // the group owns it. A disabled group is barred from validation, as native.
   #updateValidity(): void {
     if (
       !this.#isDisabled &&

@@ -25,7 +25,7 @@ type Story = StoryObj;
 
 export const Default: Story = {};
 
-// The first page disables Previous; the last disables Next.
+/** The first page disables Previous; the last disables Next. */
 export const FirstPage: Story = {
   render: () =>
     html`<moz-pagination
@@ -44,7 +44,7 @@ export const LastPage: Story = {
     ></moz-pagination>`,
 };
 
-// A long run truncates to a window, pinning the first and last page.
+/** A long run truncates to a window, pinning the first and last page. */
 export const Truncated: Story = {
   render: () =>
     html`<moz-pagination
@@ -54,7 +54,7 @@ export const Truncated: Story = {
     ></moz-pagination>`,
 };
 
-// Sized by item count rather than page count.
+/** Sized by item count rather than page count. */
 export const FromItemTotal: Story = {
   render: () =>
     html`<moz-pagination
@@ -65,7 +65,9 @@ export const FromItemTotal: Story = {
     ></moz-pagination>`,
 };
 
-// Without hrefForPage the steps are buttons and the event is the only signal.
+/**
+ * Without hrefForPage the steps are buttons and the event is the only signal.
+ */
 export const WithoutLinks: Story = {
   render: () =>
     html`<moz-pagination .page=${2} .totalPages=${5}></moz-pagination>`,
@@ -84,7 +86,7 @@ export const Localized: Story = {
     ></moz-pagination>`,
 };
 
-// --- Interaction tests (test-only: run under Vitest/CI, hidden from docs) ---
+// --- interaction tests ---
 
 const pager = async (canvasElement: HTMLElement) => {
   const el = canvasElement.querySelector('moz-pagination') as MozPagination;

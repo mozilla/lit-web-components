@@ -17,7 +17,7 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-// A list of navigation buttons — the common settings pattern.
+/** A list of navigation buttons — the common settings pattern. */
 export const Buttons: Story = {
   render: () => html`
     <moz-box-group label="Settings">
@@ -46,7 +46,7 @@ export const Links: Story = {
   `,
 };
 
-// Static items and interactive rows can be mixed in one group.
+/** Static items and interactive rows can be mixed in one group. */
 export const Mixed: Story = {
   render: () => html`
     <moz-box-group label="Account">

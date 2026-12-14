@@ -102,7 +102,7 @@ export const WithError: Story = {
   args: { value: '99', max: 5, error: 'Pick a number from 1 to 5.' },
 };
 
-// The spinner is presentational; the value is still steppable by keyboard.
+/** The spinner is presentational; the value is still steppable by keyboard. */
 export const HiddenSpinner: Story = {
   args: { label: 'Version code', hideSpinner: true, value: '42' },
 };

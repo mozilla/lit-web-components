@@ -69,8 +69,10 @@ type Story = StoryObj<Args>;
 
 export const Default: Story = {};
 
-// `default` pairs a 16px icon with a 32px row; `large` steps the icon to 24px
-// and the row to 40px.
+/**
+ * `default` pairs a 16px icon with a 32px row; `large` steps the icon to 24px
+ * and the row to 40px.
+ */
 export const Sizes: Story = {
   render: () =>
     surface(html`
@@ -79,8 +81,10 @@ export const Sizes: Story = {
     `),
 };
 
-// Rows without an icon of their own still line up, because the list reserves the
-// gutter for all of them once one needs it.
+/**
+ * Rows without an icon of their own still line up, because the list reserves
+ * the gutter for all of them once one needs it.
+ */
 export const MixedIcons: Story = {
   render: () =>
     surface(html`
@@ -90,8 +94,10 @@ export const MixedIcons: Story = {
     `),
 };
 
-// A second line of context under the label, and trailing hint text for a
-// shortcut or a short status.
+/**
+ * A second line of context under the label, and trailing hint text for a
+ * shortcut or a short status.
+ */
 export const DescriptionsAndHints: Story = {
   render: () =>
     surface(html`
@@ -103,7 +109,7 @@ export const DescriptionsAndHints: Story = {
     `),
 };
 
-// `icon-end` sits inside the row, so it activates with the row.
+/** `icon-end` sits inside the row, so it activates with the row. */
 export const IconEnd: Story = {
   render: () =>
     surface(html`
@@ -116,8 +122,10 @@ export const IconEnd: Story = {
     `),
 };
 
-// Naming `icon-end` makes it a control of its own beside the row, so the row's
-// highlight stops at its hit area and choosing one isn't choosing the other.
+/**
+ * Naming `icon-end` makes it a control of its own beside the row, so the row's
+ * highlight stops at its hit area and choosing one isn't choosing the other.
+ */
 export const TrailingAction: Story = {
   render: () =>
     surface(html`
@@ -136,8 +144,11 @@ export const TrailingAction: Story = {
     `),
 };
 
-// A checkbox row is a `menuitemcheckbox` with a real checkbox in the gutter, and
-// it toggles itself. Choosing one leaves the list open so several can be set.
+/**
+ * A checkbox row is a `menuitemcheckbox` with a real checkbox in the gutter,
+ * and it toggles itself. Choosing one leaves the list open so several can be
+ * set.
+ */
 export const Checkboxes: Story = {
   render: () =>
     surface(html`
@@ -147,8 +158,10 @@ export const Checkboxes: Story = {
     `),
 };
 
-// `badged` marks a row with an accent dot; `badge` adds a `<moz-badge>` after
-// the label.
+/**
+ * `badged` marks a row with an accent dot; `badge` adds a `<moz-badge>` after
+ * the label.
+ */
 export const Badges: Story = {
   // The filled `new` badge is a hair under AA on its vendored token colors; see
   // the note on moz-badge's own stories.
@@ -167,8 +180,10 @@ export const Badges: Story = {
     `),
 };
 
-// A row with `href` renders a real link, so it gets new-tab and context-menu
-// behaviour.
+/**
+ * A row with `href` renders a real link, so it gets new-tab and context-menu
+ * behaviour.
+ */
 export const Links: Story = {
   render: () =>
     surface(html`
@@ -193,10 +208,12 @@ export const Disabled: Story = {
     `),
 };
 
-// `<moz-panel-row>` is for a row that isn't itself a choice — the app menu's
-// zoom row, where the label is static and the controls beside it do the work.
-// Arbitrary controls aren't valid children of a menu, so the panel holding one
-// is a `type="slot"` panel.
+/**
+ * `<moz-panel-row>` is for a row that isn't itself a choice — the app menu's
+ * zoom row, where the label is static and the controls beside it do the work.
+ * Arbitrary controls aren't valid children of a menu, so the panel holding one
+ * is a `type="slot"` panel.
+ */
 export const Row: Story = {
   render: () => html`
     <moz-panel-list stay-open open type="slot" label="Page">

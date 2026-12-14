@@ -92,8 +92,8 @@ export const DisabledBlocksClick: Story = {
   },
 };
 
-// A page that breaks words anywhere is inherited into the shadow tree, where it
-// used to split the label mid-word.
+// Guards the word-break reset (see moz-button.css); same check as moz-button's
+// KeepsWordsWhole.
 export const KeepsWordsWhole: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => html`
@@ -109,8 +109,6 @@ export const KeepsWordsWhole: Story = {
       .updateComplete;
     await document.fonts.ready;
 
-    // One client rect per line box, so a label split across lines gives more
-    // than one — whatever the container does to it.
     const range = document.createRange();
     range.selectNodeContents(box.shadowRoot!.querySelector('.label')!);
     expect(range.getClientRects().length).toBe(1);

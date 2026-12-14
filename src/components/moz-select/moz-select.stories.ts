@@ -125,13 +125,15 @@ export const WithError: Story = {
 };
 export const FullWidth: Story = { args: { fullWidth: true } };
 
-// Nothing pre-selected: the placeholder holds the empty state instead. Pair it
-// with `required` so submitting without a choice fails validation.
+/**
+ * Nothing pre-selected: the placeholder holds the empty state instead. Pair it
+ * with `required` so submitting without a choice fails validation.
+ */
 export const Placeholder: Story = {
   args: { value: '', placeholder: 'Choose a licence…', required: true },
 };
 
-// Every variant and size together.
+/** Every variant and size together. */
 export const Variants: Story = {
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:16px;">
@@ -155,9 +157,11 @@ export const Variants: Story = {
   `,
 };
 
-// A per-option icon forces the panel popup whatever `popup` says, since a native
-// one can't render it. The closed control shows the selected option's icon
-// either way.
+/**
+ * A per-option icon forces the panel popup whatever `popup` says, since a
+ * native one can't render it. The closed control shows the selected option's
+ * icon either way.
+ */
 export const OptionIcons: Story = {
   render: () => html`
     <moz-select label="Visibility" value="public">
@@ -510,9 +514,11 @@ export const PlaceholderIsDimmed: Story = {
 
 // --- panel popup ---
 
-// `popup="panel"` swaps the platform popup for a `<moz-panel-list>`, which can
-// be styled like the rest of Nova and can show each option's icon. The closed
-// control is identical either way.
+/**
+ * `popup="panel"` swaps the platform popup for a `<moz-panel-list>`, which can
+ * be styled like the rest of Nova and can show each option's icon. The closed
+ * control is identical either way.
+ */
 export const PanelPopup: Story = {
   args: { popup: 'panel' },
 };
@@ -533,11 +539,7 @@ const trigger = (node: MozSelect) =>
   node.shadowRoot!.querySelector<HTMLButtonElement>('button#input')!;
 const panel = (node: MozSelect) =>
   node.shadowRoot!.querySelector('moz-panel-list')!;
-/**
- * The panel measures and positions across a frame, so it opens and closes
- * asynchronously. Waiting for the event it finishes with beats a fixed delay,
- * which a loaded CI machine can outrun.
- */
+// Same rationale as `settled` in moz-panel-list.stories.ts.
 const settled = (node: MozSelect, event: 'shown' | 'hidden') =>
   new Promise<void>((resolve) =>
     node.addEventListener(`moz-panel-list:${event}`, () => resolve(), {

@@ -31,7 +31,8 @@ dialog::backdrop {
   backdrop-filter: blur(4px);
 }
 
-/* position: static overrides the UA absolute so the inline dialog flows instead of overlapping the page. */
+/* Override the UA's absolute positioning so the inline dialog flows instead of
+ * overlapping the page. */
 :host([variant="inline"]) dialog {
   position: static;
   inline-size: auto;

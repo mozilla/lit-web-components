@@ -114,8 +114,7 @@ export class MozVisualPicker extends SelectControlBaseElement {
   }
 
   formResetCallback(): void {
-    // Reset clears each item before this fires, so restore on the next
-    // microtask and let the group's saved selection win.
+    // Deferred for the same reason as moz-radio-group's formResetCallback.
     queueMicrotask(() => {
       this.value = this.#defaultValue;
     });

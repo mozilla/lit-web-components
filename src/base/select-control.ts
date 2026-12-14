@@ -138,7 +138,8 @@ export abstract class SelectControlBaseElement extends MozLitElement {
       item.name = this.name;
       if (item.checked && this.#value === undefined) this.#value = item.value;
     }
-    // Deliberate self-assignment: runs the value setter to mirror the resolved value onto the options.
+    // Deliberate self-assignment: the setter mirrors the resolved value onto
+    // the options.
     this.value = this.#value;
   }
 

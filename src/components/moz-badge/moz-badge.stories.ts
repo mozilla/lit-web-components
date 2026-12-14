@@ -66,10 +66,8 @@ export const Types: Story = {
   `,
 };
 
-// Interaction/test-only stories: run under Vitest/CI but hidden from the sidebar
-// and docs.
+// --- interaction tests ---
 
-// Renders, defaults to `type="default"`, and shows no icon when none is given.
 export const RendersDefault: Story = {
   tags: ['!dev', '!autodocs'],
   play: async ({ canvasElement }) => {
@@ -78,12 +76,11 @@ export const RendersDefault: Story = {
     expect(badge.type).toBe('default');
     expect(badge.getAttribute('type')).toBe('default');
     expect(badge.textContent?.trim()).toBe('Badge');
-    // Icon branch: absent without icon-start.
     expect(badge.shadowRoot?.querySelector('moz-icon')).toBeNull();
   },
 };
 
-// `type` reflects to the host attribute (drives the filled variant styling).
+// Reflection drives the filled-variant styling.
 export const TypeReflects: Story = {
   tags: ['!dev', '!autodocs'],
   args: { type: 'new', label: 'New' },
@@ -97,7 +94,6 @@ export const TypeReflects: Story = {
   },
 };
 
-// Icon branch: `icon-start` renders a moz-icon with the given name.
 export const IconStartRenders: Story = {
   tags: ['!dev', '!autodocs'],
   args: { iconStart: 'information', label: 'Info' },

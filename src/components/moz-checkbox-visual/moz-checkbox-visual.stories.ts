@@ -43,7 +43,7 @@ export const Indeterminate: Story = {
   args: { checked: false, indeterminate: true },
 };
 
-// A read-only capability list — the intended use, marking statements true.
+/** A read-only capability list — the intended use, marking statements true. */
 export const InList: Story = {
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:8px;">

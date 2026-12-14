@@ -62,7 +62,8 @@ export class MozCheckboxAll extends MozCheckbox {
     this.indeterminate = checked > 0 && checked < items.length;
   };
 
-  // Overrides the base re-emit; it's an arrow field so there's no super to call — replicate its composed dispatch.
+  // Overrides the base re-emit. It's an arrow field, so there's no super to
+  // call — replicate its composed dispatch.
   protected handleChange = (event: Event) => {
     event.stopPropagation();
     // Snapshot the target state: each child's change re-enters #sync, which

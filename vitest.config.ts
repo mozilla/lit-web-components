@@ -3,14 +3,8 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { cssOptions, litCssPlugin } from './litcss';
 
-// Storybook-driven tests: every story runs as a test in a real browser, with
-// its `play` function as an interaction test and the a11y addon running axe.
-
-// v8 coverage only instruments Chromium, so a --coverage run is Chromium-only;
-// a plain `vitest` run adds Firefox and WebKit for cross-browser confidence.
-// CI runs the coverage (Chromium) pass and a `--project=firefox --project=webkit`
-// pass separately, so no engine runs twice. (Visual regression is a separate
-// run — see vitest.visual.config.ts.)
+// Storybook-driven tests; DEVELOPMENT.md's Testing section covers the setup.
+// v8 coverage only instruments Chromium, so a --coverage run drops the others.
 const withCoverage = process.argv.includes('--coverage');
 
 export default defineConfig({

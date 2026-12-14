@@ -3,9 +3,8 @@ import { browserslistToTargets } from 'lightningcss';
 import type { CSSOptions } from 'vite';
 import litCss from 'vite-plugin-lit-css';
 
-// Import component `*.css` as Lit CSSResults; exclude the document-level globals
-// (base.css, tokens.css), which load as plain :root stylesheets. Every pipeline
-// that loads a component (lib, react, storybook, vitest) needs this, once each.
+// Every pipeline that loads a component (lib, react, storybook, vitest) needs
+// this, once each. The excluded globals load as plain document stylesheets.
 export const litCssPlugin = () =>
   litCss({ exclude: ['**/base.css', '**/generated/tokens.css'] });
 

@@ -79,7 +79,8 @@ export class MozCard extends MozLitElement {
     eventType: 'moz-card:toggle',
   });
 
-  // Regions start hidden and are revealed on slotchange, so an unused region adds no stray gap.
+  // Regions start hidden and are revealed on slotchange, so an unused region
+  // adds no stray gap.
   #onSlot(name: 'heading' | 'media' | 'actions' | 'content', event: Event) {
     const has = slotHasContent(event.target as HTMLSlotElement);
     if (name === 'heading') this.hasHeadingSlot = has;

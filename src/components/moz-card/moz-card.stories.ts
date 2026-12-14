@@ -71,10 +71,10 @@ type Story = StoryObj<Args>;
 
 export const Default: Story = {};
 
-// Wider padding for denser, form-like content.
+/** Wider padding for denser, form-like content. */
 export const Spacious: Story = { args: { spacing: 'spacious' } };
 
-// Flat bordered surface (no fill or shadow).
+/** Flat bordered surface (no fill or shadow). */
 export const Outline: Story = {
   args: { appearance: 'outline' },
   play: async ({ canvasElement }) => {
@@ -87,12 +87,12 @@ export const Outline: Story = {
   },
 };
 
-// A leading icon before the heading.
+/** A leading icon before the heading. */
 export const WithIcon: Story = {
   args: { iconStart: 'information' },
 };
 
-// Heading only — no body, media, or actions.
+/** Heading only — no body, media, or actions. */
 export const HeadingOnly: Story = {
   render: (args) => html`
     <div style="max-inline-size:360px;">
@@ -142,7 +142,7 @@ export const Compact: Story = {
   `,
 };
 
-// Custom heading markup via the `heading` slot instead of the attribute.
+/** Custom heading markup via the `heading` slot instead of the attribute. */
 export const SlottedHeading: Story = {
   render: (args) => html`
     <div style="max-inline-size:360px;">
@@ -154,9 +154,8 @@ export const SlottedHeading: Story = {
   `,
 };
 
-// Interaction test only: every region's slotted content is projected and the
-// optional-slot wrappers are revealed. Tagged test-only so it runs under
-// Vitest/CI but stays out of the sidebar and docs.
+// Every region's slotted content is projected and the optional-slot wrappers
+// are revealed.
 export const SlottedContentRenders: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => html`
@@ -199,8 +198,7 @@ export const SlottedContentRenders: Story = {
   },
 };
 
-// Interaction test only: a leading icon renders in the header, and with no
-// default-slot content the content region collapses (no stray gap below the
+// A leading icon renders in the header, and with no default-slot content the content region collapses (no stray gap below the
 // heading).
 export const IconAndEmptyContent: Story = {
   tags: ['!dev', '!autodocs'],
@@ -215,12 +213,11 @@ export const IconAndEmptyContent: Story = {
     expect(icon?.getAttribute('name')).toBe('information');
     expect(root.querySelector<HTMLElement>('.header')!.hidden).toBe(false);
 
-    // Empty default slot -> content region hidden.
     expect(root.querySelector<HTMLElement>('.content')!.hidden).toBe(true);
   },
 };
 
-// Accordion variant: the header is a summary and the body collapses.
+/** Accordion variant: the header is a summary and the body collapses. */
 export const Accordion: Story = {
   render: (args) => html`
     <div style="max-inline-size:360px;">

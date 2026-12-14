@@ -129,7 +129,7 @@ export const WithIcon: Story = {
   args: { label: 'Private', labelIcon: 'shield' },
 };
 
-// Access key: moved to the inner control and underlined in the label.
+/** Access key: moved to the inner control and underlined in the label. */
 export const WithAccessKey: Story = {
   args: { label: 'Beta', accesskey: 'b' },
   play: async ({ canvasElement }) => {

@@ -1,22 +1,22 @@
 # Developing lit-web-components
 
-How to build, test, and extend the library, and how the tokens and icons are compiled from Firefox.
+How to build, test, and extend the library, and how the tokens, icons and illustrations are compiled from upstream. This file is the source of truth for how things work; code comments point here rather than repeat it.
 
 ## Prerequisites
 
 - Node.js 24+ and npm.
-- [Bun](https://bun.sh), used to run the token and icon build scripts (they are TypeScript, with no compile step).
+- [Bun](https://bun.sh), used to run the token, icon and illustration build scripts (they are TypeScript, with no compile step).
 - Playwright browsers for the tests — `npm run playwright:install` once (CI runs them from the pinned Playwright image instead).
 
 ## Setup
 
 ```sh
 npm install
-npm run generate   # compile tokens + icons into src/generated (see below)
+npm run generate   # compile tokens, icons and illustrations into src/generated (see below)
 npm run dev        # Storybook at http://localhost:6006
 ```
 
-`src/generated/` is produced by `npm run generate`, so run it whenever the vendored token or icon sources change.
+`src/generated/` is produced by `npm run generate`, so run it whenever the vendored sources change.
 `npm run build` does not run it for you. That is deliberate: you can build the library without regenerating if you have not validated changes to the vendored sources.
 
 > Note: npm here uses an allow-scripts guard. The `esbuild` and `rs-module-lexer` install scripts must be approved (`allowScripts` in `package.json`). They are dev-only and never reach consumers.
@@ -26,7 +26,8 @@ npm run dev        # Storybook at http://localhost:6006
 | Script                              | What it does                                                                                                               |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `npm run dev` / `npm run storybook` | Storybook dev server                                                                                                       |
-| `npm run generate`                  | Compile tokens (`build:tokens`) and icons (`build:icons`) into `src/generated/`                                            |
+| `npm run generate`                  | Compile tokens, icons and illustrations (`build:tokens`, `build:icons`, `build:illustrations`) into `src/generated/`       |
+| `npm run vendor`                    | Refresh `vendor/` from upstream (tokens, icons, illustrations); see [Updating from upstream](#updating-from-upstream)      |
 | `npm run test`                      | Storybook-driven tests via Vitest (browser mode), watch                                                                    |
 | `npm run test:browsers`             | One-shot cross-browser run (Chromium + Firefox + WebKit)                                                                   |
 | `npm run test:coverage`             | Chromium-only run with v8 coverage + thresholds                                                                            |
@@ -36,7 +37,7 @@ npm run dev        # Storybook at http://localhost:6006
 | `npm run test:visual:update:docker` | Regenerate the committed baselines in the pinned Playwright container                                                      |
 | `npm run test:esr:docker`           | Smoke-test `dist/` on a stock Firefox 115 ESR in the pinned Playwright container                                           |
 | `npm run typecheck`                 | `tsc --noEmit`                                                                                                             |
-| `npm run build`                     | Full library build into `dist/` (clean, lib, react, types, assets, manifest)                                               |
+| `npm run build`                     | Full library build into `dist/` (clean, lib, react, types, assets, manifest, then the `check-*` scripts)                   |
 | `npm run build-storybook`           | Static Storybook build                                                                                                     |
 
 ## Project structure
@@ -48,22 +49,29 @@ src/
   context/                       @lit/context definitions (theme, locale, contrast)
   components/<name>/             One component: <name>.ts, <name>.css, <name>.stories.ts
   base.css                       Hand-authored document defaults (font, typography)
-  generated/                     GENERATED: tokens.css, all-tokens.css, tokens.ts,
-                                 icon-options.ts, icons/*, icons.ts, component-tokens/*,
+  generated/                     GENERATED: tokens.css, all-tokens.css, provider-tokens.css,
+                                 tokens.ts, icon-options.ts, icons/*, icons.ts,
+                                 illustrations/*, illustrations.ts, component-tokens/*,
                                  shared-component-tokens/*
 vendor/                          Committed upstream copies (the build inputs)
   design-system/                 Vendored Firefox web token CSS (+ VENDOR.json)
-  icons/                         Vendored Firefox SVGs (+ VENDOR.json)
+  icons/                         Vendored Acorn icon SVGs (+ VENDOR.json)
+  illustrations/                 Vendored Acorn illustration SVGs (+ VENDOR.json)
+assets/icons/                    First-party icon SVGs (brand logos)
 scripts/
   tokens/build.ts                Token post-processing (theme + contrast layers, TS outputs)
   icons/build.ts                 Icon pipeline
-  vendor.ts                      Refresh vendor/ from a Firefox checkout
+  illustrations/build.ts         Illustration pipeline
+  */vendor.ts                    Refresh vendor/ from upstream
   clean.ts / copy-assets.ts      Build helpers
+  check-light-dark.ts            Build check: no native light-dark() in dist/
+  check-css-vars.ts              Build check: no var() that nothing defines
+  inject-dts-attrs.ts            Adds attribute types to the emitted .d.ts
 ```
 
-## Tokens and icons come from Firefox
+## Tokens, icons and illustrations come from upstream
 
-The source of truth is Firefox's Nova design system. We vendor a pinned snapshot of the CSS Firefox exports for the web and use its values verbatim.
+The source of truth is Firefox's Nova design system. We vendor pinned snapshots of the CSS Firefox exports for the web and of FirefoxUX/acorn-icons, and use them verbatim.
 
 ### Tokens (`scripts/tokens/build.ts`)
 
@@ -91,16 +99,23 @@ Input: `vendor/icons/<size>/`, the desktop SVGs from `github.com/FirefoxUX/acorn
 
 Each icon is normalized for the web: `context-fill` becomes `currentColor`, the root `<svg>`'s fixed size is stripped, and a `viewBox` is ensured. Vendored icons additionally get a single hardcoded fill rewritten to `currentColor`; first-party ones do not, so a logo keeps its palette — write `fill="currentColor"` yourself if you want one to follow text color. Acorn draws each icon at several optical sizes, so each `(name, size)` is emitted as its own module (`icons/<name>-<size>.ts`) and the registry (`icons.ts`) maps name → available sizes → lazy loader; `moz-icon` picks the closest size and a consumer only bundles what it renders.
 
+### Illustrations (`scripts/illustrations/build.ts`)
+
+Input: `vendor/illustrations/`, the desktop `kit/` building blocks and `pictograms/` from the same acorn-icons release as the icons (its one-off `exports/` and `mobile/` assets aren't vendored).
+
+Unlike icons, illustrations are full-colour artwork, so the build keeps their palette and intrinsic `width`/`height` (they render at natural size and scale down via CSS) and only tidies the markup. A trailing `-light`/`-dark` marks a theme variant, paired under one base name; anything else is a single theme-agnostic variant. Each is emitted as its own module (`illustrations/<name>[-<theme>].ts`) behind a lazy-loader registry (`illustrations.ts`), and `moz-illustration` picks the variant from the provider's resolved theme.
+
 ### Updating from upstream
 
-The build scripts do not fetch anything; they compile the committed snapshot in `vendor/`. Two vendor scripts refresh it, each recording its source revision in the matching `VENDOR.json`:
+The build scripts do not fetch anything; they compile the committed snapshot in `vendor/`. Three vendor scripts refresh it, each recording its source revision in the matching `VENDOR.json`:
 
 - `npm run vendor:tokens` — Firefox's web token export from `github.com/mozilla-firefox/firefox`. Sparse-clones the source itself (set `FIREFOX_PATH` to reuse a local checkout, or `FIREFOX_REF` for a branch/tag).
 - `npm run vendor:icons` — icons from `github.com/FirefoxUX/acorn-icons`, pinned to a release tag (override with `ACORN_ICONS_REF`).
+- `npm run vendor:illustrations` — illustrations from the same repo and tag (same `ACORN_ICONS_REF`).
 
-`npm run vendor` runs both. Then run `npm run generate` and review the diff in Storybook.
+`npm run vendor` runs all three. Then run `npm run generate` and review the diff in Storybook.
 
-Two workflows handle drift in CI (not the standard pipeline): the nightly `upstream-sync` for tokens, and `icons-sync`, which opens a bump PR when acorn-icons cuts a newer release.
+Two workflows handle drift in CI (not the standard pipeline): the nightly `upstream-sync` for tokens, and `icons-sync`, which re-vendors icons and illustrations and opens a bump PR when acorn-icons cuts a newer release.
 
 ## Theming (light and dark)
 
@@ -147,7 +162,9 @@ npm run test:browsers     # one-shot, Chromium + Firefox + WebKit
 npm run test:coverage     # Chromium-only, v8 coverage + thresholds
 ```
 
-A plain run exercises Chromium and Firefox. Coverage uses the v8 provider, which only instruments Chromium, so the coverage run is Chromium-only.
+A plain run exercises Chromium, Firefox and WebKit. Coverage uses the v8 provider, which only instruments Chromium, so the coverage run is Chromium-only; CI pairs it with a `--project=firefox --project=webkit` run so no engine runs twice.
+
+Stories that exist only as tests are tagged `!dev` and `!autodocs`: they still run in Vitest but stay out of the sidebar and the docs page. Only a `/** */` comment directly above a story export shows in the docs; use `//` for notes meant for contributors.
 
 ### Visual snapshots
 
@@ -186,7 +203,7 @@ The `esr` CI job runs the same steps. To bump Firefox, take the newest `115.x es
 - ES modules that mirror `src/` (per-component files, code-split icons); `lit` and `@lit/context` stay external.
 - `.d.ts` type declarations and maps.
 - `custom-elements.json` (Custom Elements Manifest).
-- `tokens/tokens.css` and `base.css`, plus `tokens/<component>.css` (each component's raw `:host` token layer, from `component-tokens/` and `shared-component-tokens/`; not the recommended consumption path, but available).
+- `foundation.css` (tokens + base in one import), `tokens/tokens.css`, `all-tokens.css` and `base.css`, plus `tokens/<component>.css` (each component's raw `:host` token layer, from `component-tokens/` and `shared-component-tokens/`; not the recommended consumption path, but available).
 - `acorn/`: a straight copy of `vendor/design-system/` (Firefox's web token export plus `VENDOR.json`), for consumers who want upstream's files unmodified.
 - `react/index.js`: the React wrappers, with `@lit/react` bundled and react and lit kept external.
 

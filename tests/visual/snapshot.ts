@@ -118,7 +118,5 @@ export const snapshotContrast = (
   options: Omit<SnapshotOptions, 'contrast'> = {},
 ) => snapshot(name, content, { ...options, contrast: 'high' });
 
-// For snapshotDark / snapshotContrast cases. Those modes are token-driven, so
-// they don't vary by engine (the ESR suite checks theming in Firefox), and
-// baselining them per engine would add churn without coverage.
+// For snapshotDark / snapshotContrast cases (DEVELOPMENT.md, Visual snapshots).
 export const chromiumTest = test.runIf(server.browser === 'chromium');

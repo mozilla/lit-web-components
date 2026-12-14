@@ -4,9 +4,8 @@ import { html } from 'lit';
 import '../src/generated/tokens.css';
 import '../src/base.css';
 import '../src/components/moz-provider/moz-provider';
-// The manifest (JSDoc descriptions, attributes, slots, CSS parts) drives the
-// autodocs pages. `cem analyze` writes it to dist/ and the pre*/analyze scripts
-// regenerate it before Storybook starts, so it's always current.
+// The manifest drives the autodocs pages; predev/analyze and cem-watch.ts keep
+// it current.
 import customElements from '../dist/custom-elements.json';
 import { forDocs } from './manifest-docs';
 

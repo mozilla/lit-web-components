@@ -85,8 +85,8 @@ export const Overview: Story = {
   `,
 };
 
-// Interaction: clicking dismiss fires the cancelable event and, when unprevented,
-// removes the chip. Test-only so the sidebar/docs don't show an empty canvas.
+// Clicking dismiss fires the cancelable event and, when unprevented, removes
+// the chip.
 export const RemoveBehavior: Story = {
   tags: ['!dev', '!autodocs'],
   args: { label: 'Filter' },

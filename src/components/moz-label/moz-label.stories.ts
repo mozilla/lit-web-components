@@ -67,7 +67,9 @@ export const WithDescription: Story = {
   },
 };
 
-// Disabled dims the label to 0.7 and no longer forwards clicks to the control.
+/**
+ * Disabled dims the label to 0.7 and no longer forwards clicks to the control.
+ */
 export const Disabled: Story = {
   args: { label: 'Accept terms', disabled: true },
   play: async ({ canvasElement }) => {

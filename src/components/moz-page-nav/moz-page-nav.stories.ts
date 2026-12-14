@@ -79,7 +79,7 @@ export const WithoutIcons: Story = { args: { showIcons: false } };
 
 export const WithSecondaryLinks: Story = { args: { showSecondary: true } };
 
-// Heading supplied via the `heading` slot instead of the attribute.
+/** Heading supplied via the `heading` slot instead of the attribute. */
 export const HeadingSlot: Story = {
   render: (args) => html`
     <moz-page-nav id="settings-nav" current=${ifDefined(args.current)}>
@@ -96,10 +96,10 @@ export const HeadingSlot: Story = {
   `,
 };
 
-// No matching `current`: the first button auto-selects.
+/** No matching `current`: the first button auto-selects. */
 export const AutoSelectFirst: Story = { args: { current: 'does-not-exist' } };
 
-// A search box (or notification) can go in the `subheading` slot.
+/** A search box (or notification) can go in the `subheading` slot. */
 export const WithSubheading: Story = {
   render: (args) => html`
     <moz-page-nav
@@ -127,9 +127,11 @@ export const WithSubheading: Story = {
   `,
 };
 
-// Table of contents: `scrollspy` + in-page `href="#id"` anchors. The item for
-// the section scrolled into view highlights; clicks scroll natively + share via
-// the URL hash.
+/**
+ * Table of contents: `scrollspy` + in-page `href="#id"` anchors. The item for
+ * the section scrolled into view highlights; clicks scroll natively + share via
+ * the URL hash.
+ */
 export const TableOfContents: Story = {
   render: () => html`
     <div style="display:flex;gap:24px;align-items:flex-start;">
@@ -157,7 +159,7 @@ export const TableOfContents: Story = {
   `,
 };
 
-// --- Interaction tests (test-only) ---
+// --- interaction tests ---
 
 const ready = async (canvasElement: HTMLElement) => {
   const nav = canvasElement.querySelector<MozPageNav>('moz-page-nav')!;

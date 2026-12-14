@@ -73,9 +73,10 @@ export const WithIcon: Story = {
   args: { type: 'success', label: 'Approved', iconStart: 'checkmark' },
 };
 
-// The dev hub's add-on status (Figma 3018-71745): a default pill whose dot
-// carries the status colour. Slotted because that colour is independent of the
-// badge's type, which `icon-start` can't express.
+/**
+ * A default pill whose dot carries a status colour. Slotted because that colour
+ * is independent of the badge's type, which `icon-start` can't express.
+ */
 export const WithStatusDot: Story = {
   args: { type: 'default', label: 'Live' },
   render: (args) => html`
@@ -102,8 +103,10 @@ export const Neutral: Story = {
   tags: ['new'],
 };
 
-// The large step pairs with the dev hub's standalone add-on status, where the
-// badge carries a 15px label rather than trailing a title.
+/**
+ * The large step pairs with the dev hub's standalone add-on status, where the
+ * badge carries a 15px label rather than trailing a title.
+ */
 export const Large: Story = {
   args: { size: 'large', label: 'Awaiting review' },
   tags: ['new'],

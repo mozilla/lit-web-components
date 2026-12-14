@@ -122,7 +122,7 @@ export const WithError: Story = {
   args: { value: 'Too short', error: 'Please write at least 50 characters.' },
 };
 
-// A limit implies a counter; no flag needed.
+/** A limit implies a counter; no flag needed. */
 export const WithMaxlength: Story = {
   args: { label: 'Summary', maxlength: 250, value: lorem, rows: 4 },
   play: async ({ canvasElement }) => {
@@ -133,7 +133,7 @@ export const WithMaxlength: Story = {
   },
 };
 
-// Counter without a limit: a plain count.
+/** Counter without a limit: a plain count. */
 export const CounterWithoutLimit: Story = {
   args: { label: 'Notes', showCounter: true, value: 'Hello' },
   play: async ({ canvasElement }) => {

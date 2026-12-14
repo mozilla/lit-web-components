@@ -89,7 +89,7 @@ The shipped CSS has `light-dark()` pre-compiled so it works in every Firefox ESR
 - `<moz-provider>` redeclares the theme-dependent tokens on itself. So override color tokens on `:root, moz-provider`, not just `:root`, or the override won't reach inside a provider. For a provider inside a shadow root, put the override in that shadow root's styles.
 - Your own `light-dark()` isn't compiled for you. In a stylesheet your bundler processes, your build may lower it, but in a Lit `` css`…` `` block nothing does, so it breaks on Firefox ESR 115. Use the tokens, which are already theme-aware, or put theme-dependent values in a processed stylesheet.
 
-Per-component appearance is set through the token scales rather than arbitrary values (see each component below).
+Per-component appearance is set through the token scales rather than arbitrary values (see each component's Storybook page).
 
 ## React
 
@@ -123,7 +123,7 @@ import { tokens, type TokenName } from '@mozilla/lit-web-components/tokens';
 
 ### all-tokens.css
 
-If, for example, you have an exisiting app in a previous design system, and want to attempt a blanket update without consuming these components. `all-tokens.css` re-exports the full set of tokens — foundation plus every component's tokens — on `:root`:
+If, for example, you have an existing app in a previous design system, and want to attempt a blanket update without consuming these components. `all-tokens.css` re-exports the full set of tokens — foundation plus every component's tokens — on `:root`:
 
 ```js
 import '@mozilla/lit-web-components/all-tokens.css';
