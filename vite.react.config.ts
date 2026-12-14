@@ -1,11 +1,12 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
-import { litCssPlugin } from './litcss';
+import { cssOptions, litCssPlugin } from './litcss';
 
 // React wrappers entry. `@lit/react` is bundled in; react/react-dom stay
 // external (optional peer deps) and lit stays external for dedupe.
 export default defineConfig({
   plugins: [litCssPlugin()],
+  css: cssOptions,
   resolve: {
     dedupe: ['lit', '@lit/context'],
   },

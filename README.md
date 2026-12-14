@@ -61,7 +61,15 @@ Importing from the package root (`import '@mozilla/lit-web-components'`) registe
 
 ## Theming and ambient state
 
-Most theming is pure CSS: the tokens use `light-dark()`, so light and dark follow `color-scheme`. Wrap a subtree in `<moz-provider>` to control that, plus locale and high contrast, from the app:
+Light and dark are pure CSS, and follow the OS by default. To force a scheme for the whole page, set `data-theme` on `<html>`:
+
+```html
+<html data-theme="dark">
+  <!-- or "light"; leave it off to follow the OS -->
+</html>
+```
+
+Wrap a subtree in `<moz-provider>` to pin its scheme independently, or to supply locale and high contrast from the app:
 
 ```html
 <moz-provider theme="auto" locale="en-US" contrast="auto">
@@ -69,9 +77,14 @@ Most theming is pure CSS: the tokens use `light-dark()`, so light and dark follo
 </moz-provider>
 ```
 
-- `theme`: `light` | `dark` | `auto` (sets `color-scheme`).
+- `theme`: `light` | `dark` | `auto` (inherits the page's `data-theme` or an outer provider's theme, else follows the OS).
 - `contrast`: `auto` | `high`. `high` turns on the higher-contrast token set for everything inside. High contrast also responds to the OS automatically through `@media (prefers-contrast)` and `@media (forced-colors)`.
 - `locale`: BCP-47 locale, broadcast for future internationalization.
+
+The shipped CSS has `light-dark()` pre-compiled so it works in every Firefox ESR (115 predates `light-dark()`). Two consequences:
+
+- Use `data-theme` or `<moz-provider>` to switch schemes. Setting `color-scheme` yourself, inline or in your own stylesheet, won't switch the tokens.
+- `<moz-provider>` redeclares the theme-dependent tokens on itself. So override color tokens on `:root, moz-provider`, not just `:root`, or the override won't reach inside a provider.
 
 Per-component appearance is set through the token scales rather than arbitrary values (see each component below).
 
@@ -113,7 +126,7 @@ If, for example, you have an exisiting app in a previous design system, and want
 import '@mozilla/lit-web-components/all-tokens.css';
 ```
 
-It's larger than `tokens.css` and everything sits in the `@layer acorn.tokens` cascade layer, so your own unlayered CSS overrides it without a specificity fight. Set `color-scheme` on `:root` (or use `<moz-provider>`) so the `light-dark()` values resolve.
+It's larger than `tokens.css` and everything sits in the `@layer acorn.tokens` cascade layer, so your own unlayered CSS overrides it without a specificity fight. Theme it with `data-theme` or `<moz-provider>`, as in [Theming and ambient state](#theming-and-ambient-state).
 
 ### Unmodified Firefox tokens
 
@@ -125,7 +138,7 @@ import '@mozilla/lit-web-components/acorn/acorn-tokens-all.css'; // same tokens 
 // Per-widget :host files: acorn/components/moz-<name>.tokens.css
 ```
 
-They lack the `[data-contrast='high']` rules that `<moz-provider contrast="high">` relies on. OS-driven high contrast (`prefers-contrast`, `forced-colors`) still works. Use `tokens.css` / `all-tokens.css` alongside the components.
+They aren't compiled for older browsers: they use native `light-dark()`, so they need Firefox 120+, Chrome 123+ or Safari 17.5+, and don't work in Firefox ESR 115. They also lack the `data-theme`, `<moz-provider theme>` and `[data-contrast='high']` rules. OS-driven light/dark and high contrast (`prefers-contrast`, `forced-colors`) still work. Use `tokens.css` / `all-tokens.css` alongside the components.
 
 ## Package exports
 
@@ -136,7 +149,7 @@ They lack the `[data-contrast='high']` rules that `<moz-provider contrast="high"
 | `@mozilla/lit-web-components/foundation.css`    | Tokens + base defaults (one import)                                                           |
 | `@mozilla/lit-web-components/tokens.css`        | Foundation + shared component tokens as CSS custom properties                                 |
 | `@mozilla/lit-web-components/all-tokens.css`    | Every token (foundation + all component tokens) on `:root` (opt-in; larger than `tokens.css`) |
-| `@mozilla/lit-web-components/base.css`          | Document defaults (font family/size, color-scheme)                                            |
+| `@mozilla/lit-web-components/base.css`          | Document defaults (font family/size, typography helpers)                                      |
 | `@mozilla/lit-web-components/tokens/<name>.css` | Raw per-component `:host` token CSS (advanced; the components don't need these)               |
 | `@mozilla/lit-web-components/acorn/<file>`      | Firefox's web token export, unmodified (see above)                                            |
 | `@mozilla/lit-web-components/tokens`            | Typed token map + `TokenName`                                                                 |

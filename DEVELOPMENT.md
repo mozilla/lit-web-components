@@ -46,7 +46,7 @@ src/
   base/input-element.ts          Form-associated base for form controls (+ input-common.css)
   context/                       @lit/context definitions (theme, locale, contrast)
   components/<name>/             One component: <name>.ts, <name>.css, <name>.stories.ts
-  base.css                       Hand-authored document defaults (font, color-scheme)
+  base.css                       Hand-authored document defaults (font, typography)
   generated/                     GENERATED: tokens.css, all-tokens.css, tokens.ts,
                                  icon-options.ts, icons/*, icons.ts, component-tokens/*,
                                  shared-component-tokens/*
@@ -100,7 +100,15 @@ Two workflows handle drift in CI (not the standard pipeline): the nightly `upstr
 
 ## Theming (light and dark)
 
-`color-scheme` is set at two levels, on purpose. `base.css` sets `color-scheme: light dark` on `:root` as the document default, so the tokens' `light-dark()` values follow the OS preference with no JavaScript (server-rendered pages and consumers without the provider are themed correctly). `<moz-provider>` then sets `color-scheme` on its own host from its `theme` prop (`auto` gives `light dark`, or `light` / `dark`), which inherits into its subtree and overrides the default there. So a subtree can be pinned to light or dark regardless of the OS, while anything outside a provider still follows the OS.
+Every Firefox ESR must work, and ESR 115 predates `light-dark()`, so every pipeline (lib, Storybook, both Vitest configs, examples) shares `cssOptions` from `litcss.ts`, which has Lightning CSS lower `light-dark(a, b)` into `var(--lightningcss-light, a) var(--lightningcss-dark, b)`. Wherever a stylesheet declares `color-scheme`, Lightning also emits the two switch properties, with a `prefers-color-scheme` media query for `light dark`. `scripts/copy-assets.ts` lowers the global stylesheets the same way, since they skip Vite, and `scripts/check-light-dark.ts` fails the build if a native `light-dark()` reaches `dist/` (outside the verbatim `dist/acorn/`).
+
+The switches are plain inherited custom properties, so the rest follows from where they're set:
+
+- **Page:** the token layer sets `color-scheme: light dark` on `:root` (follow the OS), and `:root[data-theme='light' | 'dark']` forces a scheme. These rules live in the generated `tokens.css` / `all-tokens.css`, not `base.css`: the lowered tokens are invalid without the switches, and an unlayered `base.css` rule would beat `data-theme`.
+- **Subtree:** `<moz-provider>` declares `color-scheme` in `:host([theme])` rules, never inline, because only stylesheet rules get compiled into switches. `auto` declares nothing, so it inherits the page's or an outer provider's scheme. The switches inherit into its light DOM and into nested shadow roots, so lowered component styles resolve per subtree.
+- **Tokens:** a custom property substitutes `var()` where it's declared, so a token on `:root` resolves against `:root`'s switches. `themeBlock` in `scripts/tokens/build.ts` redeclares every token that transitively holds a `light-dark()` (media variants included) on `moz-provider`, where it resolves against the provider's switches. The contrast block comes after it and also matches providers nested inside a high-contrast one, so high contrast still wins.
+
+Consumers' own builds can't break this, since no `light-dark()` is left to rewrite. The cost is that a consumer's `:root` override of a color token doesn't reach inside a provider (the README says to override on `:root, moz-provider`), and setting `color-scheme` outside these rules doesn't switch the tokens.
 
 ## Accessibility / high contrast
 

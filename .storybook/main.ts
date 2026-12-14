@@ -27,7 +27,7 @@ const config: StorybookConfig = {
     <meta name="description" content="Docs and live examples for @mozilla/lit-web-components: Mozilla Nova-styled Acorn web components built with Lit and TypeScript, using Firefox's design tokens, icons and illustrations." />
     <link rel="icon" href="${favicon}" />`,
   // CSS handling (litCssPlugin for component `*.css` imports, plus the
-  // LightningCSS config that preserves `light-dark()`) lives in the root
+  // LightningCSS config that lowers `light-dark()`) lives in the root
   // vite.config.ts, which Storybook's Vite builder loads and merges.
   // cemWatch is Storybook-only (it keeps the autodocs manifest fresh), so it
   // lives here rather than in the shared config the library build also uses.

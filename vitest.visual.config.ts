@@ -1,6 +1,6 @@
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
-import { litCssPlugin } from './litcss.ts';
+import { cssOptions, litCssPlugin } from './litcss.ts';
 
 // Visual-regression run (`npm run test:visual`), separate from the Storybook
 // tests: Vitest anchors baselines to the test file's directory, so specs live in
@@ -8,6 +8,7 @@ import { litCssPlugin } from './litcss.ts';
 // refresh with `npm run test:visual:update:docker`.
 export default defineConfig({
   plugins: [litCssPlugin()],
+  css: cssOptions,
   resolve: {
     dedupe: ['lit', '@lit/context'],
   },

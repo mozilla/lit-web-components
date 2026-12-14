@@ -9,6 +9,8 @@ import { join } from 'node:path';
 
 // Turn Firefox's vendored web token export into src/generated. The CSS values
 // are upstream's, verbatim; this only adds what the export lacks:
+//   - the page-level color-scheme switch and the per-provider theme layer
+//     (see themeBlock),
 //   - an app-driven `[data-contrast='high']` layer (see contrastBlock),
 //   - shared-component-tokens/<c>.css, the legacy per-component files,
 //   - tokens.ts (typed token map) and icon-options.ts (moz-icon's scales).
@@ -128,22 +130,88 @@ function contrastBlock({ selector, base, contrast }: TokenFile): string {
       grew = true;
     }
   }
+  // A provider nested inside a high-contrast one is matched too, or its
+  // themeBlock redeclarations would reset its subtree to normal contrast.
   const target =
     selector === ':root'
-      ? "[data-contrast='high']:not(:where([data-contrast='high']) *)"
+      ? "[data-contrast='high']:not(:where([data-contrast='high']) *),\n  :where([data-contrast='high']) moz-provider"
       : ":host([data-contrast='high'])";
   const body = [...lines].map(([n, v]) => `    ${n}: ${v};`).join('\n');
   return `\n  ${target} {\n${body}\n  }\n`;
 }
 
+const declBlock = (
+  selector: string,
+  decls: Map<string, string>,
+  indent = '  ',
+) =>
+  `${indent}${selector} {\n${[...decls].map(([n, v]) => `${indent}  ${n}: ${v};`).join('\n')}\n${indent}}\n`;
+
+// A lowered `light-dark()` resolves against the `--lightningcss-*` switches of
+// the element that declares it, so a provider's color-scheme can't reach tokens
+// on :root. Redeclare every token that (transitively) holds one on
+// moz-provider, media variants included. See DEVELOPMENT.md's Theming section.
+//
+// The :root color-scheme rules are here, not in base.css: the lowered tokens
+// are invalid without them, and an unlayered base.css rule would beat
+// data-theme.
+function themeBlock({ selector, base, contrast, forced }: TokenFile): string {
+  if (selector !== ':root') return '';
+  const all = [base, contrast, forced];
+  const names = new Set<string>();
+  for (const decls of all) {
+    for (const [name, value] of decls) {
+      if (value.includes('light-dark(')) names.add(name);
+    }
+  }
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const decls of all) {
+      for (const [name, value] of decls) {
+        if (names.has(name) || !refs(value).some((r) => names.has(r))) continue;
+        names.add(name);
+        grew = true;
+      }
+    }
+  }
+  const pick = (decls: Map<string, string>) =>
+    new Map([...decls].filter(([n]) => names.has(n)));
+  let out = `
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+${declBlock('moz-provider', pick(base))}`;
+  for (const [query, decls] of [
+    ['(prefers-contrast)', contrast],
+    ['(forced-colors)', forced],
+  ] as const) {
+    const picked = pick(decls);
+    if (picked.size) {
+      out += `\n  @media ${query} {\n${declBlock('moz-provider', picked, '    ')}  }\n`;
+    }
+  }
+  return out;
+}
+
 // Swap upstream's "run `mach buildtokens`" banner for ours (the MPL notice
-// stays) and append the contrast layer inside the closing @layer brace.
+// stays) and append the theme and contrast layers inside the closing @layer
+// brace. Contrast comes last so it wins on a provider that has both.
 function emit(css: string, file: string, preamble = ''): TokenFile {
   const tokens = read(css, file);
   const body = css
     .replace(/\/\* DO NOT EDIT[\s\S]*?\*\/\n*/, '')
     .replace('@layer', `${HEADER}\n${preamble}@layer`)
-    .replace(/\}\s*$/, `${contrastBlock(tokens)}}\n`);
+    .replace(/\}\s*$/, `${themeBlock(tokens)}${contrastBlock(tokens)}}\n`);
   writeFileSync(join(OUT, file), body);
   return tokens;
 }
@@ -206,13 +274,6 @@ const ownerOf = (token: string) =>
   )[0];
 const owned = (decls: Map<string, string>, component: string) =>
   new Map([...decls].filter(([n]) => ownerOf(n) === component));
-const declBlock = (
-  selector: string,
-  decls: Map<string, string>,
-  indent = '  ',
-) =>
-  `${indent}${selector} {\n${[...decls].map(([n, v]) => `${indent}  ${n}: ${v};`).join('\n')}\n${indent}}\n`;
-
 rmSync(join(OUT, 'shared-component-tokens'), { recursive: true, force: true });
 mkdirSync(join(OUT, 'shared-component-tokens'));
 for (const component of SHARED_COMPONENTS) {

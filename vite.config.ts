@@ -1,9 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import browserslist from 'browserslist';
-import { browserslistToTargets, Features } from 'lightningcss';
 import { defineConfig } from 'vite';
-import { litCssPlugin } from './litcss';
+import { cssOptions, litCssPlugin } from './litcss';
 
 // Library build. `preserveModules` mirrors src/ into dist/ so each component is
 // its own file and the icons stay code-split. Each component module is an
@@ -26,21 +24,7 @@ for (const name of readdirSync(componentsDir, { withFileTypes: true })) {
 
 export default defineConfig({
   plugins: [litCssPlugin()],
-  // Minify CSS with LightningCSS, but keep `light-dark()` intact: its default
-  // lowering emits a `prefers-color-scheme` polyfill keyed off the OS, which
-  // breaks `moz-provider`'s per-subtree theming (it drives `color-scheme`, not
-  // the media query). Storybook's Vite builder inherits this config too.
-  css: {
-    transformer: 'lightningcss',
-    lightningcss: {
-      targets: browserslistToTargets(
-        browserslist(
-          '>0.25% and not dead, not op_mini all, firefox esr, firefox 115',
-        ),
-      ),
-      exclude: Features.LightDark,
-    },
-  },
+  css: cssOptions,
   resolve: {
     dedupe: ['lit', '@lit/context'],
   },

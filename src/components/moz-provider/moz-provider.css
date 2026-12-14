@@ -1,4 +1,15 @@
+/* Stylesheet rules, not an inline style: only these get compiled into the
+ * switches that lowered `light-dark()` values read. `auto` declares none, so it
+ * inherits the page's data-theme or an outer provider's scheme. */
 :host {
   display: contents;
   color: var(--text-color, CanvasText);
+}
+
+:host([theme="light"]) {
+  color-scheme: light;
+}
+
+:host([theme="dark"]) {
+  color-scheme: dark;
 }

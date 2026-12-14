@@ -8,8 +8,8 @@ import styles from './moz-provider.css';
 
 /**
  * Provides ambient state (theme, locale, contrast) to descendant Acorn
- * components via `@lit/context`, sets `color-scheme` so the token layer's
- * `light-dark()` values resolve, and toggles `data-contrast` for high contrast.
+ * components via `@lit/context`, themes its subtree from the reflected `theme`
+ * attribute, and toggles `data-contrast` for high contrast.
  * Wrap an app or a subtree in it.
  *
  * @slot - descendant content that receives the provided context.
@@ -36,10 +36,6 @@ export class MozProvider extends LitElement {
   contrast: Contrast = 'auto';
 
   protected updated(changed: PropertyValues<this>) {
-    if (changed.has('theme')) {
-      this.style.colorScheme =
-        this.theme === 'auto' ? 'light dark' : this.theme;
-    }
     if (changed.has('contrast')) {
       // Not a reflected attribute: the public API stays `contrast`, but the
       // token layer keys off `[data-contrast='high']`.
