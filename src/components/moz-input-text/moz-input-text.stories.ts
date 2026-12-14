@@ -350,3 +350,23 @@ export const InDisabledFieldset: Story = {
     expect(input.shadowRoot!.querySelector('input')!.disabled).toBe(true);
   },
 };
+
+export const SameLineHeightEverywhere: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => html`<moz-input-text label="Name" value="x"></moz-input-text>`,
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('moz-input-text')!;
+    await host.updateComplete;
+    const inner = host.shadowRoot!.querySelector('input')!;
+    const style = getComputedStyle(inner);
+    const content =
+      inner.getBoundingClientRect().height -
+      parseFloat(style.paddingTop) -
+      parseFloat(style.paddingBottom) -
+      parseFloat(style.borderTopWidth) -
+      parseFloat(style.borderBottomWidth);
+    // 15px root at 4/3, in every engine. `normal` gives 17-25px depending on
+    // the browser, and an inner control that doesn't inherit `font` keeps it.
+    expect(content).toBeCloseTo(20, 0);
+  },
+};

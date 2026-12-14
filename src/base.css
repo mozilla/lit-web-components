@@ -12,6 +12,7 @@
 :root {
   font-family: var(--font-family);
   font-size: var(--font-size-root);
+  line-height: var(--line-height, calc(4 / 3)); /* see shared.css */
 
   /* Crisper text: antialias where the OS honors it, ligatures/kerning on, and
    * no synthesized faux bold/italic when a weight is missing. */

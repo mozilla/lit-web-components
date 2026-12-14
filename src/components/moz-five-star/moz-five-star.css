@@ -2,8 +2,10 @@
   display: inline-block;
 }
 
+/* Block-level flex: an inline-flex row would sit in a line box whose baseline
+ * gap Chromium rounds differently, making the component taller there. */
 .stars {
-  display: inline-flex;
+  display: flex;
   align-items: center;
 
   /* Figma spaces the stars 4px apart. */

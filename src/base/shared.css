@@ -9,6 +9,13 @@
   box-sizing: border-box;
 }
 
+/* `normal` line-height comes from font metrics each engine reads differently,
+ * so text heights drift by browser and OS. 4/3 is what Nova's Figma "auto" and
+ * Firefox render for the default fonts. base.css sets the same on :root. */
+:host {
+  line-height: var(--line-height, calc(4 / 3));
+}
+
 /* Shared disabled-dim opacity (matches the Firefox button/input token value).
  * Forced colors convey disabled via system colors, so it drops to 1 there. */
 :host {

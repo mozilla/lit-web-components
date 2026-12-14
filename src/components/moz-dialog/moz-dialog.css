@@ -58,7 +58,6 @@ dialog::backdrop {
   margin: 0;
   font-size: var(--font-size-heading-medium);
   font-weight: var(--font-weight-heading);
-  line-height: 1.2;
 }
 
 .body {

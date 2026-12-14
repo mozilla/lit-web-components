@@ -52,6 +52,8 @@ import '@mozilla/lit-web-components/components/moz-icon';
 
 `foundation.css` is everything you need, but you can also import style sheets individually if you need finer control over load order.
 
+Text uses a fixed line-height of 4/3 (20px at the 15px root), matching Nova's designs, so components are the same height in every browser and OS. Set `--line-height` on `:root` to change it for the page and the components together.
+
 ```html
 <moz-button variant="primary" icon-start="edit">Edit</moz-button>
 <moz-icon name="settings" size="large" label="Settings"></moz-icon>
