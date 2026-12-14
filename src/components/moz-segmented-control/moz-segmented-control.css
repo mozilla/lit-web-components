@@ -47,8 +47,8 @@
 /* Keyed off aria-disabled, not [disabled], so a group disabled by a container
  * (a disabled moz-fieldset, or a checkbox's `nested` slot) dims too — that
  * arrives as `parentDisabled`, which doesn't reflect. `updated` keeps
- * aria-disabled in sync with `isDisabled`.
- * Selection is blocked in JS, so pointer-events stays on for the not-allowed cursor feedback. */
+ * aria-disabled in sync with `isDisabled`. Selection is blocked in JS, so
+ * pointer-events stays on for the not-allowed cursor. */
 :host(moz-segmented-control[aria-disabled="true"]) {
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
@@ -185,23 +185,12 @@
   border-radius: var(--border-radius-circle);
 }
 
-:host(moz-segmented-control-item[icon-only]) .label {
-  /* Visually hidden, but kept in the a11y tree as the accessible name. */
-  position: absolute;
-  overflow: hidden;
-  inline-size: 1px;
-  block-size: 1px;
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
 .icon {
   --icon-size: var(--icon-size-small);
   flex-shrink: 0;
 }
 
-/* High-contrast: fall back to system colors so the selected segment and the
- * group border stay visible. */
+/* High contrast: the item border carries the segment edges. */
 @media (prefers-contrast) {
   :host(moz-segmented-control-item) {
     border-color: var(--border-color-interactive);

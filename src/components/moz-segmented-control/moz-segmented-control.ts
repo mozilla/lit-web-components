@@ -153,7 +153,7 @@ export class MozSegmentedControl extends SelectControlBaseElement {
     const needed =
       items.reduce((sum, item) => sum + item.intrinsicInlineSize, 0) +
       (items.length - 1) * (parseFloat(style.columnGap) || 0);
-    // Sub-pixel slack: a row needing exactly the space available still fits.
+    // Sub-pixel slack, as in moz-pagination's #syncFit.
     this.toggleAttribute('data-stacked', needed - available > 0.5);
   }
 
@@ -261,7 +261,6 @@ export class MozSegmentedControl extends SelectControlBaseElement {
     animation.addEventListener('cancel', settle);
   }
 
-  // Set each option's ARIA mode and, in tabs mode, wire it to its deck panel.
   #syncModes(): void {
     const deck = this.#deckEl;
     for (const item of this.#segmentItems) {
@@ -447,7 +446,7 @@ export class MozSegmentedControlItem
           ? html`<moz-icon class="icon" name=${this.iconStart}></moz-icon>`
           : nothing
       }
-      <span class="label"><slot>${this.label}</slot></span>
+      <span class=${this.iconOnly ? 'visually-hidden' : nothing}><slot>${this.label}</slot></span>
     `;
   }
 }

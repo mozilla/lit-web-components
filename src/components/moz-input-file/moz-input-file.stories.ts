@@ -128,7 +128,7 @@ const attach = async (
 
 export const Default: Story = {};
 
-// The selected state: filename, size, and Remove at the trailing edge.
+/** The selected state: filename, size, and Remove at the trailing edge. */
 export const WithFile: Story = {
   render: (args) => html`
     <moz-input-file
@@ -190,12 +190,12 @@ export const WithError: Story = {
 };
 export const FullWidth: Story = { args: { fullWidth: true } };
 
-// No accept or max-size, so there's no hint line to derive.
+/** No accept or max-size, so there's no hint line to derive. */
 export const WithoutConstraints: Story = {
   args: { accept: undefined, maxSize: undefined, description: undefined },
 };
 
-// The derived hint can be replaced wholesale.
+/** The derived hint can be replaced wholesale. */
 export const CustomHint: Story = {
   render: (args) => html`
     <moz-input-file label=${args.label} accept=".zip,.xpi">
@@ -580,8 +580,7 @@ export const FocusGoesToTheTrigger: Story = {
     const trigger = input.shadowRoot!.querySelector('.trigger')!;
 
     expect(inner.getAttribute('tabindex')).toBe('-1');
-    // Firefox on CI no-ops the first programmatic focus() after render, so
-    // retry the call itself rather than just the assertion.
+    // Retry focus() itself; see the Firefox CI note in moz-input-color.stories.ts.
     await waitFor(() => {
       input.focus();
       expect(input.shadowRoot!.activeElement).toBe(trigger);

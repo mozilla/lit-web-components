@@ -34,13 +34,13 @@ export const TwoLevels: Story = {
   `,
 };
 
-// A single crumb used on its own, without a group.
+/** A single crumb used on its own, without a group. */
 export const SingleCrumb: Story = {
   render: () =>
     html`<moz-breadcrumb href="#back">Back to add-ons</moz-breadcrumb>`,
 };
 
-// Many crumbs wrap within a constrained width.
+/** Many crumbs wrap within a constrained width. */
 export const Wrapping: Story = {
   render: () => html`
     <moz-breadcrumb-group style="display:block;max-width:260px;">
@@ -54,7 +54,7 @@ export const Wrapping: Story = {
   `,
 };
 
-// --- Interaction tests (test-only: run under Vitest/CI, hidden from docs) ---
+// --- interaction tests ---
 
 // nav landmark, ordered list, and the last crumb marked current & non-link.
 export const Semantics: Story = {

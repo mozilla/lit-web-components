@@ -87,7 +87,7 @@ export const WithIcon: Story = {
   args: { label: 'Private browsing', labelIcon: 'shield' },
 };
 
-// Full-width variant: label first, switch pushed to the far edge.
+/** Full-width variant: label first, switch pushed to the far edge. */
 export const FullWidth: Story = {
   args: {
     label: 'Share technical data',
@@ -105,8 +105,10 @@ export const FullWidth: Story = {
   `,
 };
 
-// Access key: moved to the inner control (so it toggles, not just focuses) and
-// underlined in the label.
+/**
+ * Access key: moved to the inner control (so it toggles, not just focuses) and
+ * underlined in the label.
+ */
 export const WithAccessKey: Story = {
   args: { label: 'Save password', accesskey: 's' },
   play: async ({ canvasElement }) => {

@@ -11,13 +11,7 @@ import { basename, join } from 'node:path';
 //   src/generated/illustrations/<name>[-<theme>].ts - `export default "<svg>"`
 //   src/generated/illustrations.ts                  - a registry of lazy loaders
 //                                                     keyed name -> variant
-//
-// Unlike icons, illustrations are full-colour artwork: we keep their palette and
-// intrinsic width/height (so they render at natural size and scale down via CSS)
-// and only tidy the markup. A trailing `-light`/`-dark` marks a theme variant we
-// pair under one base name; everything else is a single theme-agnostic variant.
-// Each illustration is its own `import()` chunk, so a consumer only bundles what
-// it renders.
+// DEVELOPMENT.md's Illustrations section covers the normalisation and why.
 
 const OUT = 'src/generated';
 const ILLUS_OUT = join(OUT, 'illustrations');

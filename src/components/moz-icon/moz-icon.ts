@@ -21,7 +21,8 @@ const NOMINAL_PX: Record<IconSize, number> = {
   xxlarge: 48,
 };
 
-// Icons exist at only a subset of sizes; on a tie prefer the larger, since scaling down stays crisp.
+// Icons exist at only a subset of sizes. On a tie prefer the larger, since
+// scaling down stays crisp.
 function pickOpticalSize(available: number[], target: number): number {
   let best = available[0];
   let bestDiff = Number.POSITIVE_INFINITY;

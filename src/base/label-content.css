@@ -22,8 +22,6 @@
 .description {
   color: var(--text-color-deemphasized);
   font-size: var(--font-size-small);
-
-  /* Avoid a lone word on the last line (keeps at least two). */
   text-wrap: pretty;
 }
 

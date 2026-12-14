@@ -80,8 +80,10 @@ export const WithIcon: Story = {
   args: { label: 'Private browsing', labelIcon: 'shield' },
 };
 
-// Access key: moved to the inner control (so it toggles, not just focuses) and
-// underlined in the label.
+/**
+ * Access key: moved to the inner control (so it toggles, not just focuses) and
+ * underlined in the label.
+ */
 export const WithAccessKey: Story = {
   args: { label: 'Save password', accesskey: 's' },
   play: async ({ canvasElement }) => {
@@ -113,7 +115,7 @@ export const DescriptionActivates: Story = {
   },
 };
 
-// Sub-options in the `nested` slot disable while the parent is unchecked.
+/** Sub-options in the `nested` slot disable while the parent is unchecked. */
 export const Nested: Story = {
   render: () => html`
     <moz-checkbox label="Sync" checked>

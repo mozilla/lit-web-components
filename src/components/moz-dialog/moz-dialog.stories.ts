@@ -59,10 +59,10 @@ const meta: Meta<Args> = {
 export default meta;
 type Story = StoryObj<Args>;
 
-// Click "Open dialog" to show a modal over the dimmed, blurred page.
+/** Click "Open dialog" to show a modal over the dimmed, blurred page. */
 export const Modal: Story = { args: { variant: 'modal' } };
 
-// An inline dialog rendered in normal document flow, no backdrop.
+/** An inline dialog rendered in normal document flow, no backdrop. */
 export const Inline: Story = {
   args: { variant: 'inline', heading: 'Inline notice' },
   render: (args) => html`
@@ -80,7 +80,7 @@ export const Inline: Story = {
   `,
 };
 
-// A header icon before the heading, via the `icon-start` attribute.
+/** A header icon before the heading, via the `icon-start` attribute. */
 export const WithIcon: Story = {
   args: { variant: 'modal', heading: 'Delete file?' },
   render: (args) => html`
@@ -100,8 +100,10 @@ export const WithIcon: Story = {
   `,
 };
 
-// Given a fixed height via `::part(dialog)`, the body grows to fill it and the
-// actions sit at the bottom — e.g. a full-height menu on small screens.
+/**
+ * Given a fixed height via `::part(dialog)`, the body grows to fill it and the
+ * actions sit at the bottom — e.g. a full-height menu on small screens.
+ */
 export const FixedHeight: Story = {
   args: { variant: 'modal', heading: 'Menu' },
   render: (args) => html`
@@ -125,8 +127,7 @@ export const FixedHeight: Story = {
   `,
 };
 
-// Interaction tests below open/close the dialog, so they render an empty canvas
-// at rest — tagged test-only to keep them out of the sidebar and docs.
+// --- interaction tests ---
 const testTags = ['!dev', '!autodocs'];
 
 // Shared harness for the interaction tests; the trigger button gives focus a

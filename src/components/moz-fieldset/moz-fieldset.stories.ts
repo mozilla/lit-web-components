@@ -53,10 +53,10 @@ export const WithError: Story = {
   args: { error: 'Enter at least one way to reach you.' },
 };
 
-// Full width fills the container; its controls fill the fieldset in turn.
+/** Full width fills the container; its controls fill the fieldset in turn. */
 export const FullWidth: Story = { args: { fullWidth: true } };
 
-// Disabling the fieldset flows through to each slotted control.
+/** Disabling the fieldset flows through to each slotted control. */
 export const Disabled: Story = {
   args: { disabled: true },
   play: async ({ canvasElement }) => {

@@ -124,7 +124,7 @@ export const WithError: Story = {
   args: { value: '', error: 'Pick a theme to continue.' },
 };
 
-// Content-only cards: with no label, the slotted content names the option.
+/** Content-only cards: with no label, the slotted content names the option. */
 export const ContentOnly: Story = {
   render: () => html`
     <moz-visual-picker label="Accent" name="accent" value="violet">
@@ -395,8 +395,10 @@ export const OrientationLaysOut: Story = {
   },
 };
 
-// The radio variant: a visible indicator, left-aligned text, and a badge slot
-// on the line above the label.
+/**
+ * The radio variant: a visible indicator, left-aligned text, and a badge slot
+ * on the line above the label.
+ */
 export const RadioVariant: Story = {
   args: { orientation: 'vertical', variant: 'radio' },
   render: () => html`

@@ -104,7 +104,9 @@ export const WithError: Story = {
   args: { value: 'short', error: 'That password is too short.' },
 };
 
-// Not every password field should offer a reveal (e.g. a confirmation field).
+/**
+ * Not every password field should offer a reveal (e.g. a confirmation field).
+ */
 export const HideReveal: Story = {
   args: { value: 'hunter2', hideReveal: true },
   play: async ({ canvasElement }) => {
@@ -115,7 +117,7 @@ export const HideReveal: Story = {
   },
 };
 
-// The toggle swaps the native type and relabels itself for the next action.
+/** The toggle swaps the native type and relabels itself for the next action. */
 export const Reveal: Story = {
   args: { value: 'hunter2' },
   play: async ({ canvasElement }) => {
@@ -159,7 +161,7 @@ export const NoRevealWhenDisabled: Story = {
   },
 };
 
-// Reveal + clear can both show; reveal stays the trailing control.
+/** Reveal + clear can both show; reveal stays the trailing control. */
 export const Clearable: Story = {
   args: { value: 'hunter2', clearable: true },
   play: async ({ canvasElement }) => {

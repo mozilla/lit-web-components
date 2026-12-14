@@ -107,7 +107,10 @@ export const WithActions: Story = {
   `,
 };
 
-// Everything at once: back button, breadcrumbs, icon, badge, description, actions.
+/**
+ * Everything at once: back button, breadcrumbs, icon, badge, description,
+ * actions.
+ */
 export const Complete: Story = {
   render: () => html`
     <moz-page-header
@@ -132,7 +135,7 @@ export const Complete: Story = {
   `,
 };
 
-// Slotted heading and description instead of attributes.
+/** Slotted heading and description instead of attributes. */
 export const SlottedHeading: Story = {
   render: () => html`
     <moz-page-header level="2">

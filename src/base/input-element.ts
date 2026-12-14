@@ -148,7 +148,9 @@ export abstract class MozBaseInputElement<
 
   connectedCallback(): void {
     super.connectedCallback();
-    // Move an authored `accesskey` onto the inner control (and off the host) so the browser's access key activates the control rather than just focusing the host. The matching label character is underlined in labelContent.
+    // Move an authored `accesskey` onto the inner control so the access key
+    // activates the control rather than just focusing the host. labelContent
+    // underlines the matching label character.
     const accessKey = this.getAttribute('accesskey');
     if (accessKey) {
       this.#accessKey = accessKey;

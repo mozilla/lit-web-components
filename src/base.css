@@ -4,8 +4,9 @@
  * the app root, AFTER tokens.css (it references token custom properties).
  *
  * Firefox applies the equivalent on :root in its in-content common stylesheet
- * (color-scheme + font-size: var(--font-size-root)); here color-scheme is in
- * tokens.css, which needs it. Firefox has no font-family token because in-content inherits the OS system font (`message-box`);
+ * (color-scheme + font-size: var(--font-size-root)); color-scheme lives in
+ * tokens.css instead (see DEVELOPMENT.md, Theming). Firefox has no font-family
+ * token because in-content inherits the OS system font (`message-box`);
  * `system-ui` is the web equivalent. `--font-family` is exposed so consumers
  * can override it.
  */

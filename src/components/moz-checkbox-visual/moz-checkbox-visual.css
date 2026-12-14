@@ -21,7 +21,7 @@
   background-color: var(--color-accent-primary);
 }
 
-/* Mark color is the on-accent foreground, for contrast against the checked box background (see base/marks). */
+/* On-accent foreground, for contrast against the checked box (see base/marks). */
 .mark {
   position: absolute;
   inset-block-start: 50%;

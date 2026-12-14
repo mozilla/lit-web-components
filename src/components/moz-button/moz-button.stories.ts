@@ -78,7 +78,7 @@ export const WithIcon: Story = {
   args: { variant: 'primary', label: 'Edit', iconStart: 'edit' },
 };
 
-// Icon-only; a string value of icon-only is the accessible name.
+/** Icon-only; a string value of icon-only is the accessible name. */
 export const Icon: Story = {
   render: () => html`
     <moz-button icon-only="Close" variant="ghost" icon-start="close">
@@ -86,7 +86,9 @@ export const Icon: Story = {
   `,
 };
 
-// The bare boolean still works; then the name comes from slotted hidden text.
+/**
+ * The bare boolean still works; then the name comes from slotted hidden text.
+ */
 export const IconWithSlottedLabel: Story = {
   render: () => html`
     <moz-button icon-only variant="ghost" icon-start="close">
@@ -121,8 +123,7 @@ export const IconOnlyLabelRenders: Story = {
   },
 };
 
-// A page that breaks words anywhere (`word-break: break-all` and friends) is
-// inherited into the shadow tree, where it used to split button labels mid-word.
+// Guards the word-break reset in moz-button.css.
 export const KeepsWordsWhole: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => html`
@@ -228,7 +229,7 @@ export const Sizes: Story = {
   `,
 };
 
-// With href it's a real link, styled as a button.
+/** With href it's a real link, styled as a button. */
 export const Link: Story = {
   render: () => html`
     <moz-button variant="primary" href="https://example.com" target="_blank"

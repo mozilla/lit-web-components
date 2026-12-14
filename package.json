@@ -67,7 +67,7 @@
     "build:types": "tsc -p tsconfig.build.json",
     "build:assets": "bun scripts/copy-assets.ts",
     "analyze": "cem analyze --litelement",
-    "build": "npm run clean && npm run build:lib && npm run build:react && npm run build:types && npm run build:assets && npm run analyze && bun scripts/inject-dts-attrs.ts && bun scripts/check-light-dark.ts",
+    "build": "npm run clean && npm run build:lib && npm run build:react && npm run build:types && npm run build:assets && npm run analyze && bun scripts/inject-dts-attrs.ts && bun scripts/check-light-dark.ts && bun scripts/check-css-vars.ts",
     "prepare": "npm run build:lib && npm run build:react && npm run build:types && node scripts/copy-assets.ts && npm run analyze",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
