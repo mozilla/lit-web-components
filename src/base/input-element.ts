@@ -211,10 +211,10 @@ export abstract class MozBaseInputElement<
 
   protected willUpdate(changed: PropertyValues<this>): void {
     super.willUpdate?.(changed);
-    // `disabled` drives `:host(:state(disabled))`; the activated flag (e.g.
+    // `disabled` drives the disabled styling; the activated flag (e.g.
     // `checked`) mirrors so a choice control can style itself and gate nesting.
     this.#setState('disabled', this.isDisabled);
-    // `error` drives `:host(:state(error))` so the subclass field can restyle.
+    // `error` lets the subclass field restyle.
     this.#setState('error', !!this.error);
 
     const activated = (this.constructor as typeof MozBaseInputElement)
@@ -294,9 +294,16 @@ export abstract class MozBaseInputElement<
     }
   };
 
+  // Custom states are the documented consumer hook (`:state(checked)`), but
+  // Firefox only has them from 126, so they're mirrored to `data-state` for
+  // ESR 115. Our own CSS matches `[data-state~=...]` so it works on both.
   #setState(key: string, on: boolean) {
-    if (on) this.#internals.states.add(key);
-    else this.#internals.states.delete(key);
+    this.#internals.states?.[on ? 'add' : 'delete'](key);
+    const tokens = new Set(this.dataset.state?.split(' ').filter(Boolean));
+    if (on) tokens.add(key);
+    else tokens.delete(key);
+    if (tokens.size) this.dataset.state = [...tokens].join(' ');
+    else delete this.dataset.state;
   }
 
   /** Wire to the inner control's `input`; updates `value` and re-emits composed. */

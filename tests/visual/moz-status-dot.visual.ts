@@ -2,7 +2,12 @@ import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-status-dot/moz-status-dot';
 import type { StatusBadgeType } from '../../src';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const types: StatusBadgeType[] = [
   'information',
@@ -17,7 +22,8 @@ const dots = html`<div style="display:flex;gap:12px;align-items:center;">
 
 test('status-dot variants', () => snapshot('status-dot-variants', dots));
 
-test('status-dot dark', () => snapshotDark('status-dot-dark', dots));
+chromiumTest('status-dot dark', () => snapshotDark('status-dot-dark', dots));
 
-test('status-dot high-contrast', () =>
-  snapshotContrast('status-dot-high-contrast', dots));
+chromiumTest('status-dot high-contrast', () =>
+  snapshotContrast('status-dot-high-contrast', dots),
+);

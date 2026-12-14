@@ -23,20 +23,21 @@ npm run dev        # Storybook at http://localhost:6006
 
 ## Scripts
 
-| Script                              | What it does                                                                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev` / `npm run storybook` | Storybook dev server                                                                                                      |
-| `npm run generate`                  | Compile tokens (`build:tokens`) and icons (`build:icons`) into `src/generated/`                                           |
-| `npm run test`                      | Storybook-driven tests via Vitest (browser mode), watch                                                                   |
-| `npm run test:browsers`             | One-shot cross-browser run (Chromium + Firefox + WebKit)                                                                  |
-| `npm run test:coverage`             | Chromium-only run with v8 coverage + thresholds                                                                           |
-| `npm run playwright:install`        | Install the Playwright browsers (Chromium, Firefox, WebKit) matching the pinned version                                   |
-| `npm run test:visual`               | Compare visual snapshots locally (baselines are `-chromium-linux`, so pixels only match in the container — use `:docker`) |
-| `npm run test:visual:docker`        | Compare against the committed baselines in the pinned Playwright container (the reliable local check)                     |
-| `npm run test:visual:update:docker` | Regenerate the committed baselines in the pinned Playwright container                                                     |
-| `npm run typecheck`                 | `tsc --noEmit`                                                                                                            |
-| `npm run build`                     | Full library build into `dist/` (clean, lib, react, types, assets, manifest)                                              |
-| `npm run build-storybook`           | Static Storybook build                                                                                                    |
+| Script                              | What it does                                                                                                               |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev` / `npm run storybook` | Storybook dev server                                                                                                       |
+| `npm run generate`                  | Compile tokens (`build:tokens`) and icons (`build:icons`) into `src/generated/`                                            |
+| `npm run test`                      | Storybook-driven tests via Vitest (browser mode), watch                                                                    |
+| `npm run test:browsers`             | One-shot cross-browser run (Chromium + Firefox + WebKit)                                                                   |
+| `npm run test:coverage`             | Chromium-only run with v8 coverage + thresholds                                                                            |
+| `npm run playwright:install`        | Install the Playwright browsers (Chromium, Firefox, WebKit) matching the pinned version                                    |
+| `npm run test:visual`               | Compare visual snapshots locally (baselines are `-<browser>-linux`, so pixels only match in the container — use `:docker`) |
+| `npm run test:visual:docker`        | Compare against the committed baselines in the pinned Playwright container (the reliable local check)                      |
+| `npm run test:visual:update:docker` | Regenerate the committed baselines in the pinned Playwright container                                                      |
+| `npm run test:esr:docker`           | Smoke-test `dist/` on a stock Firefox 115 ESR in the pinned Playwright container                                           |
+| `npm run typecheck`                 | `tsc --noEmit`                                                                                                             |
+| `npm run build`                     | Full library build into `dist/` (clean, lib, react, types, assets, manifest)                                               |
+| `npm run build-storybook`           | Static Storybook build                                                                                                     |
 
 ## Project structure
 
@@ -150,9 +151,9 @@ Visual regression is a separate run from the Storybook tests, defined in `vitest
 
 There is one `<component>.visual.ts` spec per component, each importing the shared `snapshot` / `snapshotDark` / `snapshotContrast` helpers from `tests/visual/snapshot.ts` (which render the matrix in a themed `<moz-provider>` and own the shared tolerance). Every spec covers the component in the default light theme plus at least one dark (`snapshotDark`) and one high-contrast (`snapshotContrast`) variant — the two ambient modes the provider drives — usually by reusing one representative matrix across all three. Because baselines are keyed by the spec file's name, each component's PNGs live under its own `__screenshots__/<component>.visual.ts/` directory — so moving a test between files means moving its baselines too.
 
-Pixel output depends on the browser build and fonts, so baselines are authoritative on one environment: the pinned Playwright Linux container. `npm run test:visual:fonts` installs Roboto into it (see `tests/visual/fonts.conf`); the Docker scripts and the `visual` CI job both run it, and without it every bold weight renders at regular. Only the `-chromium-linux` baselines are committed (local `-darwin` / `-win32` ones are git-ignored), and the `visual` CI job compares against them in that same container.
+Pixel output depends on the browser build and fonts, so baselines are authoritative on one environment: the pinned Playwright Linux container. `npm run test:visual:fonts` installs Roboto into it (see `tests/visual/fonts.conf`); the Docker scripts and the `visual` CI job both run it, and without it every bold weight renders at regular. Each engine has its own committed `-<browser>-linux` baselines (local `-darwin` / `-win32` ones are git-ignored), and the `visual` CI job compares against them in that same container. Chromium covers every case; Firefox and WebKit cover the light theme only. Dark and high contrast are token-driven, so they don't vary by engine, and PNGs don't delta-compress, so per-engine copies would grow the repo on every regeneration without adding coverage. Wrap those cases in `chromiumTest` from `tests/visual/snapshot.ts`.
 
-CPU architecture counts as part of that environment. The `:docker` scripts pass `--platform linux/amd64` to match CI's runner, because Chromium's arm64 and amd64 Linux builds are not pixel-identical — they ship different ICU data, so a control that formats a value through the platform (a `month` input renders `April 2026` on amd64 but `2026-04` on arm64) diverges. On Apple Silicon the run is emulated and therefore slower, but without the flag baselines generated locally would pass locally and fail CI, and the `-chromium-linux` filename gives no hint which architecture produced them.
+CPU architecture counts as part of that environment. The `:docker` scripts pass `--platform linux/amd64` to match CI's runner, because Chromium's arm64 and amd64 Linux builds are not pixel-identical — they ship different ICU data, so a control that formats a value through the platform (a `month` input renders `April 2026` on amd64 but `2026-04` on arm64) diverges. On Apple Silicon the run is emulated and therefore slower, but without the flag baselines generated locally would pass locally and fail CI, and the `-<browser>-linux` filename gives no hint which architecture produced them.
 
 To add or refresh baselines, regenerate them in the container so they match CI, then review and commit the PNGs:
 
@@ -161,6 +162,18 @@ npm run test:visual:update:docker   # requires Docker running
 ```
 
 The mismatch output (`*-actual.png` / `*-diff.png`) is git-ignored; CI uploads it as an artifact when the `visual` job fails.
+
+### Firefox ESR 115 smoke tests
+
+Every Firefox ESR must work, and Playwright's Firefox is a patched current release, so it can't show what ESR 115 does. `tests/esr/` downloads a stock Firefox 115 ESR and geckodriver (pinned and checksummed in `tests/esr/setup.ts`, cached in `.esr/`), builds a fixture page from `dist/`, and drives it over WebDriver. The checks cover what ESR 115 is most likely to break: every component module parsing and rendering, and each light/dark path (OS default, `data-theme`, `<moz-provider theme>`, nested high contrast, component-internal `light-dark()`) resolving to real colors.
+
+The builds are linux-x64 only, so run them in the container like the visual snapshots:
+
+```sh
+npm run test:esr:docker   # requires Docker running
+```
+
+The `esr` CI job runs the same steps. To bump Firefox, take the newest `115.x esr` from archive.mozilla.org and update its URL and `SHA256SUMS` entry together.
 
 ## Build output (`dist/`)
 

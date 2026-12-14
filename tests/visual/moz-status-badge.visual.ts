@@ -3,7 +3,12 @@ import { test } from 'vitest';
 import type { StatusBadgeType } from '../../src/components/moz-status-badge/moz-status-badge';
 import '../../src/components/moz-icon/moz-icon';
 import '../../src/components/moz-status-badge/moz-status-badge';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const types: StatusBadgeType[] = [
   'default',
@@ -34,7 +39,10 @@ const badges = html`<div
 
 test('status-badge variants', () => snapshot('status-badge-variants', badges));
 
-test('status-badge dark', () => snapshotDark('status-badge-dark', badges));
+chromiumTest('status-badge dark', () =>
+  snapshotDark('status-badge-dark', badges),
+);
 
-test('status-badge high-contrast', () =>
-  snapshotContrast('status-badge-high-contrast', badges));
+chromiumTest('status-badge high-contrast', () =>
+  snapshotContrast('status-badge-high-contrast', badges),
+);

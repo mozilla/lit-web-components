@@ -35,6 +35,9 @@ AGENTS.md
 .firefox-tmp/
 .acorn-icons-tmp/
 
+# Firefox ESR smoke tests: the downloaded browser and driver, and the built fixture.
+.esr/
+
 # Local scratch list; use GitHub Issues for anything real.
 TODO.md
 

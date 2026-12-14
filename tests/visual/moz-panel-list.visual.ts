@@ -3,7 +3,12 @@ import { test } from 'vitest';
 import '../../src/components/moz-button/moz-button';
 import '../../src/components/moz-panel-list/moz-panel-list';
 import '../../src/components/moz-panel-item/moz-panel-item';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // `stay-open` puts the list in normal flow, so the surface can be captured
 // without an anchor to position it against.
@@ -16,10 +21,13 @@ const panelBasic = html`<moz-panel-list stay-open open label="Add-on actions">
 
 test('panel-list', () => snapshot('panel-list', panelBasic));
 
-test('panel-list dark', () => snapshotDark('panel-list-dark', panelBasic));
+chromiumTest('panel-list dark', () =>
+  snapshotDark('panel-list-dark', panelBasic),
+);
 
-test('panel-list high-contrast', () =>
-  snapshotContrast('panel-list-high-contrast', panelBasic));
+chromiumTest('panel-list high-contrast', () =>
+  snapshotContrast('panel-list-high-contrast', panelBasic),
+);
 
 // A titled header with a back button, separated from the rows.
 const panelHeader = html`<moz-panel-list
@@ -40,8 +48,9 @@ const panelHeader = html`<moz-panel-list
 
 test('panel-list header', () => snapshot('panel-list-header', panelHeader));
 
-test('panel-list header dark', () =>
-  snapshotDark('panel-list-header-dark', panelHeader));
+chromiumTest('panel-list header dark', () =>
+  snapshotDark('panel-list-header-dark', panelHeader),
+);
 
 // Headings among the rows caption the ones that follow them.
 test('panel-list subheadings', () =>

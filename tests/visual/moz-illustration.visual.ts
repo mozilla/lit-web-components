@@ -2,7 +2,12 @@ import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-illustration/moz-illustration';
 import type { IllustrationName } from '../../src/generated/illustrations';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // A representative slice, not all ~120 (an exhaustive baseline would be huge and
 // churn on every upstream art tweak): a spread of pictograms and kit pieces.
@@ -34,8 +39,9 @@ const row = (names: IllustrationName[], width = 72) =>
 
 test('illustration sample', () => snapshot('illustration-sample', row(sample)));
 
-test('illustration high-contrast', () =>
-  snapshotContrast('illustration-high-contrast', row(sample)));
+chromiumTest('illustration high-contrast', () =>
+  snapshotContrast('illustration-high-contrast', row(sample)),
+);
 
 // The one behaviour unique to illustrations: a light/dark pair resolves to
 // different artwork from the ambient provider theme. Snapshotting both proves
@@ -45,5 +51,6 @@ const themed = row(['kit-devices-sync', 'kit-devices-sync-error'], 160);
 test('illustration themed light', () =>
   snapshot('illustration-themed-light', themed));
 
-test('illustration themed dark', () =>
-  snapshotDark('illustration-themed-dark', themed));
+chromiumTest('illustration themed dark', () =>
+  snapshotDark('illustration-themed-dark', themed),
+);

@@ -27,7 +27,7 @@ label {
 
 /* The description reads as static text (default cursor) even though clicking it
  * activates the control; disabled inherits not-allowed from the host. */
-:host(:not(:state(disabled))) .description {
+:host(:not([data-state~="disabled"])) .description {
   cursor: default;
 }
 
@@ -52,7 +52,7 @@ label {
   margin-inline-start: var(--field-inline-offset, 0);
 }
 
-:host(:state(disabled)) {
+:host([data-state~="disabled"]) {
   cursor: not-allowed;
 }
 
@@ -75,7 +75,7 @@ label {
 }
 
 @media (forced-colors: active) {
-  :host(:state(disabled)) {
+  :host([data-state~="disabled"]) {
     color: GrayText;
   }
 }

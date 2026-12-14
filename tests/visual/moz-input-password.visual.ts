@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-input-password/moz-input-password';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // One column covering: empty with placeholder, filled (masked), revealed,
 // description, required, reveal hidden, reveal + clear, error, and disabled.
@@ -37,7 +42,8 @@ const inputs = html`<div
 
 test('password states', () => snapshot('password-states', inputs));
 
-test('password dark', () => snapshotDark('password-dark', inputs));
+chromiumTest('password dark', () => snapshotDark('password-dark', inputs));
 
-test('password high-contrast', () =>
-  snapshotContrast('password-high-contrast', inputs));
+chromiumTest('password high-contrast', () =>
+  snapshotContrast('password-high-contrast', inputs),
+);

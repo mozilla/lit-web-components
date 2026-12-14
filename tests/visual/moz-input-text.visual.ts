@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-input-text/moz-input-text';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // One column covering: plain, description, in-field icon, label icon, required
 // marker, clear button, error, and disabled.
@@ -29,10 +34,11 @@ const inputs = html`<div
 
 test('input states', () => snapshot('input-states', inputs));
 
-test('input dark', () => snapshotDark('input-dark', inputs));
+chromiumTest('input dark', () => snapshotDark('input-dark', inputs));
 
-test('input high-contrast', () =>
-  snapshotContrast('input-high-contrast', inputs));
+chromiumTest('input high-contrast', () =>
+  snapshotContrast('input-high-contrast', inputs),
+);
 
 // Default 320px, full-width, and a custom inline-size, in a 600px container.
 const widths = html`<div

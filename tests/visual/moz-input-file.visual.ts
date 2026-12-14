@@ -3,7 +3,12 @@ import { ref } from 'lit/directives/ref.js';
 import { test } from 'vitest';
 import '../../src/components/moz-input-file/moz-input-file';
 import type { MozInputFile } from '../../src/components/moz-input-file/moz-input-file';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const MB = 1024 * 1024;
 
@@ -26,10 +31,11 @@ const states = html`<div
 
 test('file states', () => snapshot('file-states', states));
 
-test('file dark', () => snapshotDark('file-dark', states));
+chromiumTest('file dark', () => snapshotDark('file-dark', states));
 
-test('file high-contrast', () =>
-  snapshotContrast('file-high-contrast', states));
+chromiumTest('file high-contrast', () =>
+  snapshotContrast('file-high-contrast', states),
+);
 
 const errored = html`<div style="inline-size:420px;">
   <moz-input-file
@@ -86,4 +92,6 @@ const filled = html`<div
 
 test('file filled', () => snapshot('file-filled', filled));
 
-test('file filled dark', () => snapshotDark('file-filled-dark', filled));
+chromiumTest('file filled dark', () =>
+  snapshotDark('file-filled-dark', filled),
+);

@@ -2,7 +2,12 @@ import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-fieldset/moz-fieldset';
 import '../../src/components/moz-input-text/moz-input-text';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const fieldset = html`<moz-fieldset
   style="inline-size:360px;"
@@ -16,7 +21,8 @@ const fieldset = html`<moz-fieldset
 
 test('fieldset states', () => snapshot('fieldset-states', fieldset));
 
-test('fieldset dark', () => snapshotDark('fieldset-dark', fieldset));
+chromiumTest('fieldset dark', () => snapshotDark('fieldset-dark', fieldset));
 
-test('fieldset high-contrast', () =>
-  snapshotContrast('fieldset-high-contrast', fieldset));
+chromiumTest('fieldset high-contrast', () =>
+  snapshotContrast('fieldset-high-contrast', fieldset),
+);

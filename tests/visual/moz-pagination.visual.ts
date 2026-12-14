@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-pagination/moz-pagination';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const href = (page: number) => `#page-${page}`;
 
@@ -24,12 +29,15 @@ const pagination = html`
 
 test('pagination', () => snapshot('pagination', pagination));
 
-test('pagination dark', () => snapshotDark('pagination-dark', pagination));
+chromiumTest('pagination dark', () =>
+  snapshotDark('pagination-dark', pagination),
+);
 
 // High contrast: the disabled end and the filled current step are the two
 // that lean on the button a11y layer.
-test('pagination high-contrast', () =>
-  snapshotContrast('pagination-high-contrast', pagination));
+chromiumTest('pagination high-contrast', () =>
+  snapshotContrast('pagination-high-contrast', pagination),
+);
 
 // Narrow container: ends down to chevrons, window down to first/current/last.
 const compact = html`

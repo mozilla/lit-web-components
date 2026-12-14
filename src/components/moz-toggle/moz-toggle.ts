@@ -23,7 +23,8 @@ export class MozToggle extends MozBaseInputElement {
   /**
    * Whether the switch is on (its activated state). Not reflected: like a native
    * control, the `checked` attribute is the default (drives form reset), so
-   * toggling must not overwrite it. Style via `:state(checked)`.
+   * toggling must not overwrite it. Style via `:state(checked)`, or
+   * `[data-state~='checked']` to include Firefox ESR 115.
    */
   @property({ type: Boolean }) checked = false;
 

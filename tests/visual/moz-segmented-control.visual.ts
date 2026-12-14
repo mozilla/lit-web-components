@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-segmented-control/moz-segmented-control';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const segmentedBasic = html`<moz-segmented-control label="Date range" value="week">
   <moz-segmented-control-item
@@ -21,11 +26,13 @@ const segmentedBasic = html`<moz-segmented-control label="Date range" value="wee
 // Standard width: the group hugs its content.
 test('segmented-control', () => snapshot('segmented-control', segmentedBasic));
 
-test('segmented-control dark', () =>
-  snapshotDark('segmented-control-dark', segmentedBasic));
+chromiumTest('segmented-control dark', () =>
+  snapshotDark('segmented-control-dark', segmentedBasic),
+);
 
-test('segmented-control high-contrast', () =>
-  snapshotContrast('segmented-control-high-contrast', segmentedBasic));
+chromiumTest('segmented-control high-contrast', () =>
+  snapshotContrast('segmented-control-high-contrast', segmentedBasic),
+);
 
 // Fill width: spans the container with equally-sized segments.
 test('segmented-control fill', () =>

@@ -2,7 +2,12 @@ import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-icon/moz-icon';
 import { iconColors, iconSizes } from '../../src/generated/icon-options';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const iconColorRow = html`<div style="display:flex;gap:16px;align-items:center;">
   ${iconColors.map(
@@ -21,10 +26,11 @@ test('icon sizes', () =>
 
 test('icon colors', () => snapshot('icon-colors', iconColorRow));
 
-test('icon dark', () => snapshotDark('icon-dark', iconColorRow));
+chromiumTest('icon dark', () => snapshotDark('icon-dark', iconColorRow));
 
-test('icon high-contrast', () =>
-  snapshotContrast('icon-high-contrast', iconColorRow));
+chromiumTest('icon high-contrast', () =>
+  snapshotContrast('icon-high-contrast', iconColorRow),
+);
 
 // Side by side on purpose: the logos reuse gradient/clip ids, so this also
 // covers those staying scoped to each shadow root.

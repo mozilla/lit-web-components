@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-checkbox-visual/moz-checkbox-visual';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // Checked, indeterminate, and unchecked, as a read-only capability list.
 const visuals = html`<div
@@ -15,8 +20,10 @@ const visuals = html`<div
 test('checkbox-visual states', () =>
   snapshot('checkbox-visual-states', visuals));
 
-test('checkbox-visual dark', () =>
-  snapshotDark('checkbox-visual-dark', visuals));
+chromiumTest('checkbox-visual dark', () =>
+  snapshotDark('checkbox-visual-dark', visuals),
+);
 
-test('checkbox-visual high-contrast', () =>
-  snapshotContrast('checkbox-visual-high-contrast', visuals));
+chromiumTest('checkbox-visual high-contrast', () =>
+  snapshotContrast('checkbox-visual-high-contrast', visuals),
+);

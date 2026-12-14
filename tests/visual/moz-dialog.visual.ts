@@ -2,7 +2,12 @@ import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-button/moz-button';
 import '../../src/components/moz-dialog/moz-dialog';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // Inline mode (renders in flow) so the panel is captured in the element
 // screenshot; a modal would draw in the top layer, outside the host box. Same
@@ -21,10 +26,11 @@ const dialog = html`<moz-dialog
 
 test('dialog', () => snapshot('dialog', dialog));
 
-test('dialog dark', () => snapshotDark('dialog-dark', dialog));
+chromiumTest('dialog dark', () => snapshotDark('dialog-dark', dialog));
 
-test('dialog high-contrast', () =>
-  snapshotContrast('dialog-high-contrast', dialog));
+chromiumTest('dialog high-contrast', () =>
+  snapshotContrast('dialog-high-contrast', dialog),
+);
 
 const fixedHeight = html`<style>
     .fixed-height::part(dialog) {

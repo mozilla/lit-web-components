@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-textarea/moz-textarea';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const lorem =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';
@@ -53,10 +58,11 @@ const areas = html`<div style="display:flex;gap:16px;align-items:flex-start;">
 
 test('textarea states', () => snapshot('textarea-states', areas));
 
-test('textarea dark', () => snapshotDark('textarea-dark', areas));
+chromiumTest('textarea dark', () => snapshotDark('textarea-dark', areas));
 
-test('textarea high-contrast', () =>
-  snapshotContrast('textarea-high-contrast', areas));
+chromiumTest('textarea high-contrast', () =>
+  snapshotContrast('textarea-high-contrast', areas),
+);
 
 // Width: the shared 320px default, full-width, and a custom inline-size.
 const widths = html`<div
