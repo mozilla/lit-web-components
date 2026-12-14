@@ -201,12 +201,28 @@ export const HighContrastInsideShadowRoot: Story = {
       canvasElement,
       `<moz-provider theme="light" contrast="high">
         <div class="surface" style="${surface}">High contrast, in a shadow root</div>
+        <moz-button class="high">High contrast</moz-button>
+      </moz-provider>
+      <moz-provider theme="light">
+        <moz-button class="normal">Normal contrast</moz-button>
       </moz-provider>`,
     );
-    await root.querySelector<MozProvider>('moz-provider')!.updateComplete;
+    const [high, normal] = [...root.querySelectorAll<MozButton>('moz-button')];
+    await Promise.all([high.updateComplete, normal.updateComplete]);
     // Foundation tokens switch too, not just components with their own
     // :host([data-contrast]) overrides.
     expect(canvasOf(root as unknown as HTMLElement)).toBe(resolved('#fff'));
+    // High contrast gives the button a border in its text colour.
+    const border = (button: MozButton) => {
+      const inner = getComputedStyle(
+        button.shadowRoot!.querySelector('button')!,
+      );
+      return [inner.borderTopColor, inner.color];
+    };
+    const [highBorder, highText] = border(high);
+    const [normalBorder, normalText] = border(normal);
+    expect(highBorder).toBe(highText);
+    expect(normalBorder).not.toBe(normalText);
   },
 };
 
