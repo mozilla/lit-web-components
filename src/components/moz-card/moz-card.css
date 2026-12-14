@@ -4,6 +4,11 @@
 
   /* Collapsed accordion header height (Figma); compact drops to 32px below. */
   --card-accordion-summary-min-height: 42px;
+
+  /* tokens.css declares this on :root, where it resolves against :root's
+   * --card-border-color. Redeclared here so `appearance="outline"` and
+   * consumer overrides of --card-border-color on the card take effect. */
+  --card-border: var(--card-border-width) solid var(--card-border-color);
 }
 
 :host(:not([hidden])) {
