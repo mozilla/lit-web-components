@@ -3,7 +3,12 @@ import { test } from 'vitest';
 import type { MessageBarType } from '../../src/components/moz-message-bar/moz-message-bar';
 import '../../src/components/moz-message-bar/moz-message-bar';
 import '../../src/components/moz-button/moz-button';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const messageTypes: MessageBarType[] = [
   'info',
@@ -26,7 +31,9 @@ const messageBars = html`<div
 
 test('message-bar types', () => snapshot('message-bar-types', messageBars));
 
-test('message-bar dark', () => snapshotDark('message-bar-dark', messageBars));
+chromiumTest('message-bar dark', () =>
+  snapshotDark('message-bar-dark', messageBars),
+);
 
 test('message-bar dismissable', () =>
   snapshot(
@@ -51,7 +58,7 @@ test('message-bar stacked', () =>
   ));
 
 // High-contrast (app-driven): type colors drop to a plain border.
-test('message-bar high-contrast', () =>
+chromiumTest('message-bar high-contrast', () =>
   snapshotContrast(
     'message-bar-high-contrast',
     html`<div style="display:flex;flex-direction:column;gap:12px;inline-size:600px;">
@@ -62,4 +69,5 @@ test('message-bar high-contrast', () =>
           >`,
       )}
     </div>`,
-  ));
+  ),
+);

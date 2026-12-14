@@ -2,7 +2,12 @@ import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-button/moz-button';
 import '../../src/components/moz-card/moz-card';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // Inline SVG data URI keeps the cover image deterministic (no network/fonts).
 const cardMedia =
@@ -21,10 +26,11 @@ const cardSpacing = html`<div
 
 test('card spacing', () => snapshot('card-spacing', cardSpacing));
 
-test('card dark', () => snapshotDark('card-dark', cardSpacing));
+chromiumTest('card dark', () => snapshotDark('card-dark', cardSpacing));
 
-test('card high-contrast', () =>
-  snapshotContrast('card-high-contrast', cardSpacing));
+chromiumTest('card high-contrast', () =>
+  snapshotContrast('card-high-contrast', cardSpacing),
+);
 
 test('card media and actions', () =>
   snapshot(

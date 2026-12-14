@@ -2,7 +2,12 @@ import { html } from 'lit';
 import { test } from 'vitest';
 import type { BadgeType } from '../../src/components/moz-badge/moz-badge';
 import '../../src/components/moz-badge/moz-badge';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const badgeTypes: BadgeType[] = ['default', 'beta', 'new'];
 
@@ -15,7 +20,8 @@ const badges = html`<div
 
 test('badge types', () => snapshot('badge-types', badges));
 
-test('badge dark', () => snapshotDark('badge-dark', badges));
+chromiumTest('badge dark', () => snapshotDark('badge-dark', badges));
 
-test('badge high-contrast', () =>
-  snapshotContrast('badge-high-contrast', badges));
+chromiumTest('badge high-contrast', () =>
+  snapshotContrast('badge-high-contrast', badges),
+);

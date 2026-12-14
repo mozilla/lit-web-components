@@ -85,27 +85,29 @@
   );
 }
 
-:host(:not(:state(disabled)):not(:state(error))) .field:hover #input {
+:host(:not([data-state~="disabled"]):not([data-state~="error"]))
+  .field:hover
+  #input {
   border-color: var(--border-color-interactive-hover);
 }
 
-:host(:state(disabled)) #input {
+:host([data-state~="disabled"]) #input {
   border-color: var(--input-border-color-disabled);
   background-color: var(--input-background-color-disabled);
   opacity: var(--input-opacity-disabled);
   cursor: not-allowed;
 }
 
-:host(:state(disabled)) .icon,
-:host(:state(disabled)) .chevron {
+:host([data-state~="disabled"]) .icon,
+:host([data-state~="disabled"]) .chevron {
   opacity: var(--input-opacity-disabled);
 }
 
-:host(:state(error)) #input {
+:host([data-state~="error"]) #input {
   border-color: var(--border-color-error);
 }
 
-:host(:state(error)) .field:focus-within {
+:host([data-state~="error"]) .field:focus-within {
   outline-color: var(--border-color-error);
 }
 
@@ -122,7 +124,7 @@
   color: currentcolor;
 }
 
-:host([variant="pill"]:not(:state(disabled)):not(:state(error)))
+:host([variant="pill"]:not([data-state~="disabled"]):not([data-state~="error"]))
   .field:hover
   #input {
   border-color: var(--select-border-color-hover);
@@ -130,7 +132,7 @@
   background-color: var(--select-background-color-hover);
 }
 
-:host([variant="pill"]:state(disabled)) #input {
+:host([variant="pill"][data-state~="disabled"]) #input {
   border-color: var(--select-border-color-disabled);
   color: var(--select-text-color-disabled);
   background-color: var(--select-background-color-disabled);

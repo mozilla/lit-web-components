@@ -77,15 +77,15 @@
   color: inherit;
 }
 
-:host(:not([show-value]):not(:state(disabled))) label:hover,
-:host(:not(:state(disabled))) .field:hover {
+:host(:not([show-value]):not([data-state~="disabled"])) label:hover,
+:host(:not([data-state~="disabled"])) .field:hover {
   border-color: var(--input-color-border-color-hover);
   color: var(--input-color-text-color-hover);
   background-color: var(--input-color-background-color-hover);
 }
 
-:host(:not([show-value]):not(:state(disabled))) label:active,
-:host(:not(:state(disabled))) .field:active {
+:host(:not([show-value]):not([data-state~="disabled"])) label:active,
+:host(:not([data-state~="disabled"])) .field:active {
   border-color: var(--input-color-border-color-active);
   color: var(--input-color-text-color-active);
   background-color: var(--input-color-background-color-active);
@@ -97,8 +97,8 @@
   outline-offset: var(--focus-outline-inset);
 }
 
-:host(:state(disabled)) label,
-:host(:state(disabled)) .field {
+:host([data-state~="disabled"]) label,
+:host([data-state~="disabled"]) .field {
   border-color: var(--input-border-color-disabled);
 
   /* On the row so label, readout and icon shift together. Not an opacity: one
@@ -109,16 +109,16 @@
 }
 
 /* The swatch shows a colour, not text, so dimming is the only signal it has. */
-:host(:state(disabled)) #input {
+:host([data-state~="disabled"]) #input {
   opacity: var(--input-opacity-disabled);
 }
 
-:host(:state(error)) label,
-:host(:state(error)) .field {
+:host([data-state~="error"]) label,
+:host([data-state~="error"]) .field {
   border-color: var(--border-color-error);
 }
 
-:host(:state(error)) label:focus-within,
-:host(:state(error)) .field:focus-within {
+:host([data-state~="error"]) label:focus-within,
+:host([data-state~="error"]) .field:focus-within {
   outline-color: var(--border-color-error);
 }

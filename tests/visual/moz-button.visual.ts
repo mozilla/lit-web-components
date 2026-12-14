@@ -5,7 +5,12 @@ import type {
   ButtonVariant,
 } from '../../src/components/moz-button/moz-button';
 import '../../src/components/moz-button/moz-button';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const variants: ButtonVariant[] = [
   'default',
@@ -24,10 +29,11 @@ const buttonVariants = html`<div
 
 test('button variants', () => snapshot('button-variants', buttonVariants));
 
-test('button dark', () => snapshotDark('button-dark', buttonVariants));
+chromiumTest('button dark', () => snapshotDark('button-dark', buttonVariants));
 
-test('button high-contrast', () =>
-  snapshotContrast('button-high-contrast', buttonVariants));
+chromiumTest('button high-contrast', () =>
+  snapshotContrast('button-high-contrast', buttonVariants),
+);
 
 test('button sizes', () =>
   snapshot(

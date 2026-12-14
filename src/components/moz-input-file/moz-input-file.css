@@ -153,17 +153,17 @@
   color: var(--text-color);
 }
 
-:host(:state(disabled)) .zone {
+:host([data-state~="disabled"]) .zone {
   --input-file-outline-color: var(--input-border-color-disabled);
 
   cursor: not-allowed;
 }
 
-:host(:state(disabled)) .trigger {
+:host([data-state~="disabled"]) .trigger {
   color: inherit;
   text-decoration: none;
 }
 
-:host(:state(error)) .zone {
+:host([data-state~="error"]) .zone {
   --input-file-outline-color: var(--border-color-error);
 }

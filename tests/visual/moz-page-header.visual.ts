@@ -3,7 +3,12 @@ import { test } from 'vitest';
 import '../../src/components/moz-breadcrumb/moz-breadcrumb';
 import '../../src/components/moz-button/moz-button';
 import '../../src/components/moz-page-header/moz-page-header';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // Page header: basic, the full config (back button + badge + icon + actions),
 // and one with breadcrumbs above the heading.
@@ -34,7 +39,10 @@ const pageHeaders = html`<div
 
 test('page-header', () => snapshot('page-header', pageHeaders));
 
-test('page-header dark', () => snapshotDark('page-header-dark', pageHeaders));
+chromiumTest('page-header dark', () =>
+  snapshotDark('page-header-dark', pageHeaders),
+);
 
-test('page-header high-contrast', () =>
-  snapshotContrast('page-header-high-contrast', pageHeaders));
+chromiumTest('page-header high-contrast', () =>
+  snapshotContrast('page-header-high-contrast', pageHeaders),
+);

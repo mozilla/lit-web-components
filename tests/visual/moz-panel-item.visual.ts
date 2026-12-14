@@ -3,7 +3,12 @@ import { test } from 'vitest';
 import '../../src/components/moz-button/moz-button';
 import '../../src/components/moz-panel-item/moz-panel-item';
 import '../../src/components/moz-panel-list/moz-panel-list';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // A row draws on the panel surface, and the list is what reserves the gutter
 // across rows, so every matrix renders inside a `stay-open` list.
@@ -23,11 +28,13 @@ const itemStates = html`
 
 test('panel-item', () => snapshot('panel-item', surface(itemStates)));
 
-test('panel-item dark', () =>
-  snapshotDark('panel-item-dark', surface(itemStates)));
+chromiumTest('panel-item dark', () =>
+  snapshotDark('panel-item-dark', surface(itemStates)),
+);
 
-test('panel-item high-contrast', () =>
-  snapshotContrast('panel-item-high-contrast', surface(itemStates)));
+chromiumTest('panel-item high-contrast', () =>
+  snapshotContrast('panel-item-high-contrast', surface(itemStates)),
+);
 
 // `default` pairs a 16px icon with a 32px row; `large` steps the icon to 24px
 // and the row to 40px.
@@ -76,14 +83,15 @@ test('panel-item checkboxes', () =>
     `),
   ));
 
-test('panel-item checkboxes dark', () =>
+chromiumTest('panel-item checkboxes dark', () =>
   snapshotDark(
     'panel-item-checkboxes-dark',
     surface(html`
       <moz-panel-item type="checkbox" checked>Version</moz-panel-item>
       <moz-panel-item type="checkbox">Reviewer</moz-panel-item>
     `),
-  ));
+  ),
+);
 
 // The accent dot (`badged`) and a trailing `<moz-badge>`.
 test('panel-item badges', () =>

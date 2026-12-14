@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Firefox ESR 115 smoke</title>
+    <!-- Classic and first, so it also records a module that fails to parse. -->
+    <script>
+      window.errors = [];
+      addEventListener('error', (e) => errors.push(String(e.message)));
+      addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
+    </script>
+    <script type="module" src="./fixture.ts"></script>
+  </head>
+  <body style="margin: 0; background: var(--background-color-canvas)">
+    <div id="root"></div>
+  </body>
+</html>

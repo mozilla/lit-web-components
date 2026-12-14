@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-checkbox/moz-checkbox';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // Unchecked, checked, indeterminate, description, label icon, access key,
 // required, disabled, and a nested group (checked parent with live children).
@@ -27,7 +32,8 @@ const checkboxes = html`<div
 
 test('checkbox states', () => snapshot('checkbox-states', checkboxes));
 
-test('checkbox dark', () => snapshotDark('checkbox-dark', checkboxes));
+chromiumTest('checkbox dark', () => snapshotDark('checkbox-dark', checkboxes));
 
-test('checkbox high-contrast', () =>
-  snapshotContrast('checkbox-high-contrast', checkboxes));
+chromiumTest('checkbox high-contrast', () =>
+  snapshotContrast('checkbox-high-contrast', checkboxes),
+);

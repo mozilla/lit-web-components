@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-input-color/moz-input-color';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // The states Figma specifies, plus description and error. Hover/active can't be
 // driven from a static snapshot, so they're covered by the stories instead.
@@ -29,10 +34,11 @@ const states = html`<div
 
 test('color states', () => snapshot('color-states', states));
 
-test('color dark', () => snapshotDark('color-dark', states));
+chromiumTest('color dark', () => snapshotDark('color-dark', states));
 
-test('color high-contrast', () =>
-  snapshotContrast('color-high-contrast', states));
+chromiumTest('color high-contrast', () =>
+  snapshotContrast('color-high-contrast', states),
+);
 
 // Width: the shared 320px default, full-width, and a custom inline-size.
 const widths = html`<div
@@ -87,4 +93,4 @@ const modes = html`<div
 
 test('color modes', () => snapshot('color-modes', modes));
 
-test('color modes dark', () => snapshotDark('color-modes-dark', modes));
+chromiumTest('color modes dark', () => snapshotDark('color-modes-dark', modes));

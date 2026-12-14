@@ -46,6 +46,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-:host(:state(disabled)) .counter {
+:host([data-state~="disabled"]) .counter {
   opacity: var(--input-opacity-disabled);
 }

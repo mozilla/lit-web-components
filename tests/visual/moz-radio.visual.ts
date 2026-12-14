@@ -2,7 +2,12 @@ import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-radio/moz-radio';
 import '../../src/components/moz-radio-group/moz-radio-group';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // A vertical group (selected + options + description, with access keys), a
 // required group (legend marker), a disabled pair, and a horizontal group.
@@ -37,7 +42,8 @@ const radios = html`<div
 
 test('radio states', () => snapshot('radio-states', radios));
 
-test('radio dark', () => snapshotDark('radio-dark', radios));
+chromiumTest('radio dark', () => snapshotDark('radio-dark', radios));
 
-test('radio high-contrast', () =>
-  snapshotContrast('radio-high-contrast', radios));
+chromiumTest('radio high-contrast', () =>
+  snapshotContrast('radio-high-contrast', radios),
+);

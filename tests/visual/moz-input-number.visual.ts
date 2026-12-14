@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-input-number/moz-input-number';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // One column covering: default width, range, step, hidden spinner, required,
 // description, error, and disabled.
@@ -31,10 +36,11 @@ const inputs = html`<div style="display:flex;flex-direction:column;gap:16px;">
 
 test('number states', () => snapshot('number-states', inputs));
 
-test('number dark', () => snapshotDark('number-dark', inputs));
+chromiumTest('number dark', () => snapshotDark('number-dark', inputs));
 
-test('number high-contrast', () =>
-  snapshotContrast('number-high-contrast', inputs));
+chromiumTest('number high-contrast', () =>
+  snapshotContrast('number-high-contrast', inputs),
+);
 
 // Width: the shared 320px default, full-width, and a custom inline-size —
 // same contract as every other block field.

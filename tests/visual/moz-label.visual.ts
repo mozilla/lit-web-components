@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-label/moz-label';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const labels = html`<div
   style="display:flex;flex-direction:column;gap:12px;align-items:start;"
@@ -23,7 +28,8 @@ const labels = html`<div
 
 test('label states', () => snapshot('label-states', labels));
 
-test('label dark', () => snapshotDark('label-dark', labels));
+chromiumTest('label dark', () => snapshotDark('label-dark', labels));
 
-test('label high-contrast', () =>
-  snapshotContrast('label-high-contrast', labels));
+chromiumTest('label high-contrast', () =>
+  snapshotContrast('label-high-contrast', labels),
+);

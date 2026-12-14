@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-chip/moz-chip';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // Chip: default (32px) + small (22px) rows, each covering plain / icon /
 // selected / disabled. The dismiss button is always present.
@@ -24,7 +29,8 @@ const chipRow = html`<div
 
 test('chip', () => snapshot('chip', chipRow));
 
-test('chip dark', () => snapshotDark('chip-dark', chipRow));
+chromiumTest('chip dark', () => snapshotDark('chip-dark', chipRow));
 
-test('chip high-contrast', () =>
-  snapshotContrast('chip-high-contrast', chipRow));
+chromiumTest('chip high-contrast', () =>
+  snapshotContrast('chip-high-contrast', chipRow),
+);

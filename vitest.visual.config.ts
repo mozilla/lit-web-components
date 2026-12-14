@@ -4,8 +4,8 @@ import { cssOptions, litCssPlugin } from './litcss.ts';
 
 // Visual-regression run (`npm run test:visual`), separate from the Storybook
 // tests: Vitest anchors baselines to the test file's directory, so specs live in
-// tests/visual/ to keep baselines out of src/. Chromium-only, Linux-authoritative;
-// refresh with `npm run test:visual:update:docker`.
+// tests/visual/ to keep baselines out of src/. One baseline per engine,
+// Linux-authoritative; refresh with `npm run test:visual:update:docker`.
 export default defineConfig({
   plugins: [litCssPlugin()],
   css: cssOptions,
@@ -22,7 +22,11 @@ export default defineConfig({
       enabled: true,
       headless: true,
       provider: playwright(),
-      instances: [{ browser: 'chromium' }],
+      instances: [
+        { browser: 'chromium' },
+        { browser: 'firefox' },
+        { browser: 'webkit' },
+      ],
     },
   },
 });

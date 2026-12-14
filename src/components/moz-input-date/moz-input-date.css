@@ -18,6 +18,6 @@
   );
 }
 
-:host(:state(disabled)) #input::-webkit-calendar-picker-indicator {
+:host([data-state~="disabled"]) #input::-webkit-calendar-picker-indicator {
   cursor: not-allowed;
 }

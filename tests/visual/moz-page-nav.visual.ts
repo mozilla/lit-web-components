@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-page-nav/moz-page-nav';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // Page nav: side-nav with a heading, view buttons (one current), icons, and a
 // secondary external link below the separator.
@@ -27,7 +32,8 @@ const pageNav = html`<div style="inline-size:240px;">
 
 test('page-nav', () => snapshot('page-nav', pageNav));
 
-test('page-nav dark', () => snapshotDark('page-nav-dark', pageNav));
+chromiumTest('page-nav dark', () => snapshotDark('page-nav-dark', pageNav));
 
-test('page-nav high-contrast', () =>
-  snapshotContrast('page-nav-high-contrast', pageNav));
+chromiumTest('page-nav high-contrast', () =>
+  snapshotContrast('page-nav-high-contrast', pageNav),
+);

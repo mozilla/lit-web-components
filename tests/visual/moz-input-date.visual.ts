@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-input-date/moz-input-date';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // One column covering: empty, filled, description, required, error, disabled.
 const inputs = html`<div style="display:flex;flex-direction:column;gap:16px;">
@@ -28,10 +33,11 @@ const inputs = html`<div style="display:flex;flex-direction:column;gap:16px;">
 
 test('date states', () => snapshot('date-states', inputs));
 
-test('date dark', () => snapshotDark('date-dark', inputs));
+chromiumTest('date dark', () => snapshotDark('date-dark', inputs));
 
-test('date high-contrast', () =>
-  snapshotContrast('date-high-contrast', inputs));
+chromiumTest('date high-contrast', () =>
+  snapshotContrast('date-high-contrast', inputs),
+);
 
 // Each native date/time type, all at the shared field width.
 const types = html`<div style="display:flex;flex-direction:column;gap:16px;">

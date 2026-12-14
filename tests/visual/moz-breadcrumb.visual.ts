@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-breadcrumb/moz-breadcrumb';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const breadcrumbTrail = html`
   <moz-breadcrumb href="#">Home</moz-breadcrumb>
@@ -13,8 +18,11 @@ const breadcrumbs = html`<moz-breadcrumb-group>${breadcrumbTrail}</moz-breadcrum
 
 test('breadcrumb', () => snapshot('breadcrumb', breadcrumbs));
 
-test('breadcrumb dark', () => snapshotDark('breadcrumb-dark', breadcrumbs));
+chromiumTest('breadcrumb dark', () =>
+  snapshotDark('breadcrumb-dark', breadcrumbs),
+);
 
 // High contrast (app-driven): exercises the breadcrumb link a11y layer.
-test('breadcrumb high-contrast', () =>
-  snapshotContrast('breadcrumb-high-contrast', breadcrumbs));
+chromiumTest('breadcrumb high-contrast', () =>
+  snapshotContrast('breadcrumb-high-contrast', breadcrumbs),
+);

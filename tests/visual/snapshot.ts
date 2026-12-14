@@ -1,6 +1,6 @@
-import { html, render, type TemplateResult } from 'lit';
-import { expect } from 'vitest';
-import { page } from 'vitest/browser';
+import { html, type ReactiveElement, render, type TemplateResult } from 'lit';
+import { expect, test } from 'vitest';
+import { page, server } from 'vitest/browser';
 // Foundation styles (litCss leaves these as global stylesheets) plus the provider
 // every snapshot renders into.
 import '../../src/generated/tokens.css';
@@ -27,7 +27,7 @@ interface SnapshotOptions {
 
 // Render a matrix inside a themed provider on the token surface, let it settle,
 // and snapshot it. Baselines live per spec file:
-// tests/visual/__screenshots__/<spec>.visual.ts/<name>-chromium-linux.png.
+// tests/visual/__screenshots__/<spec>.visual.ts/<name>-<browser>-linux.png.
 export async function snapshot(
   name: string,
   content: TemplateResult,
@@ -64,6 +64,12 @@ export async function snapshot(
     host,
   );
   // Fonts and async-loaded icon modules affect the pixels; wait for both.
+  // Elements that load on demand (moz-illustration) settle in updateComplete.
+  await Promise.all(
+    [...host.querySelectorAll('*')].map(
+      (el) => (el as Partial<ReactiveElement>).updateComplete,
+    ),
+  );
   await document.fonts.ready;
   await new Promise((r) => setTimeout(r, 100));
   if (act) {
@@ -111,3 +117,8 @@ export const snapshotContrast = (
   content: TemplateResult,
   options: Omit<SnapshotOptions, 'contrast'> = {},
 ) => snapshot(name, content, { ...options, contrast: 'high' });
+
+// For snapshotDark / snapshotContrast cases. Those modes are token-driven, so
+// they don't vary by engine (the ESR suite checks theming in Firefox), and
+// baselining them per engine would add churn without coverage.
+export const chromiumTest = test.runIf(server.browser === 'chromium');

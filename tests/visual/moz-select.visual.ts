@@ -1,7 +1,12 @@
 import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-select/moz-select';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const licences = html`
   <moz-option value="mpl2" label="MPL 2.0"></moz-option>
@@ -55,10 +60,11 @@ const states = html`<div style="display:flex;gap:16px;align-items:flex-start;">
 
 test('select states', () => snapshot('select-states', states));
 
-test('select dark', () => snapshotDark('select-dark', states));
+chromiumTest('select dark', () => snapshotDark('select-dark', states));
 
-test('select high-contrast', () =>
-  snapshotContrast('select-high-contrast', states));
+chromiumTest('select high-contrast', () =>
+  snapshotContrast('select-high-contrast', states),
+);
 
 // Both variants at both sizes, with and without a leading icon.
 const matrix = html`<div
@@ -133,11 +139,13 @@ const panelOptions = { act: openIt, viewport: [420, 340] as [number, number] };
 test('select panel open', () =>
   snapshot('select-panel-open', openPanel, panelOptions));
 
-test('select panel open dark', () =>
-  snapshotDark('select-panel-open-dark', openPanel, panelOptions));
+chromiumTest('select panel open dark', () =>
+  snapshotDark('select-panel-open-dark', openPanel, panelOptions),
+);
 
-test('select panel open high-contrast', () =>
-  snapshotContrast('select-panel-open-high-contrast', openPanel, panelOptions));
+chromiumTest('select panel open high-contrast', () =>
+  snapshotContrast('select-panel-open-high-contrast', openPanel, panelOptions),
+);
 
 // The trigger standing in for the select's box, in the shapes the open shot
 // above doesn't show.

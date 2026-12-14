@@ -3,7 +3,12 @@ import { test } from 'vitest';
 import '../../src/components/moz-visual-picker/moz-visual-picker';
 import '../../src/components/moz-icon/moz-icon';
 import '../../src/components/moz-status-badge/moz-status-badge';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 const themes = html`
   <moz-visual-picker-item value="light" label="Light">
@@ -48,10 +53,13 @@ const disabled = html`<div style="inline-size:380px;">
 
 test('visual-picker states', () => snapshot('visual-picker-states', states));
 
-test('visual-picker dark', () => snapshotDark('visual-picker-dark', states));
+chromiumTest('visual-picker dark', () =>
+  snapshotDark('visual-picker-dark', states),
+);
 
-test('visual-picker high-contrast', () =>
-  snapshotContrast('visual-picker-high-contrast', states));
+chromiumTest('visual-picker high-contrast', () =>
+  snapshotContrast('visual-picker-high-contrast', states),
+);
 
 test('visual-picker disabled', () =>
   snapshot('visual-picker-disabled', disabled));
@@ -81,8 +89,9 @@ const vertical = html`<div style="inline-size:420px;">
 test('visual-picker vertical', () =>
   snapshot('visual-picker-vertical', vertical));
 
-test('visual-picker vertical dark', () =>
-  snapshotDark('visual-picker-vertical-dark', vertical));
+chromiumTest('visual-picker vertical dark', () =>
+  snapshotDark('visual-picker-vertical-dark', vertical),
+);
 
 // Content-only cards, where the slotted icon is the whole option.
 const contentOnly = html`<div style="inline-size:420px;">
@@ -128,5 +137,6 @@ const radio = html`<div style="inline-size:460px;">
 
 test('visual-picker radio', () => snapshot('visual-picker-radio', radio));
 
-test('visual-picker radio dark', () =>
-  snapshotDark('visual-picker-radio-dark', radio));
+chromiumTest('visual-picker radio dark', () =>
+  snapshotDark('visual-picker-radio-dark', radio),
+);

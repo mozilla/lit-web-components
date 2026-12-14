@@ -3,7 +3,12 @@ import { test } from 'vitest';
 import '../../src/components/moz-checkbox-all/moz-checkbox-all';
 import '../../src/components/moz-checkbox/moz-checkbox';
 import '../../src/components/moz-fieldset/moz-fieldset';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // A select-all in a fieldset: indeterminate (one option checked), with a
 // disabled option left out of the tally.
@@ -21,7 +26,10 @@ const selectAll = html`<div style="inline-size:360px;">
 
 test('checkbox-all states', () => snapshot('checkbox-all-states', selectAll));
 
-test('checkbox-all dark', () => snapshotDark('checkbox-all-dark', selectAll));
+chromiumTest('checkbox-all dark', () =>
+  snapshotDark('checkbox-all-dark', selectAll),
+);
 
-test('checkbox-all high-contrast', () =>
-  snapshotContrast('checkbox-all-high-contrast', selectAll));
+chromiumTest('checkbox-all high-contrast', () =>
+  snapshotContrast('checkbox-all-high-contrast', selectAll),
+);

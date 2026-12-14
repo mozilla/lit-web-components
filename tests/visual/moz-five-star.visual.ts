@@ -2,7 +2,12 @@ import { html } from 'lit';
 import { test } from 'vitest';
 import '../../src/components/moz-five-star/moz-five-star';
 import { iconSizes } from '../../src/generated/icon-options';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // Ratings covering empty, half, and full stars (halves exercise the clip-path).
 const fiveStars = html`<div style="display:flex;flex-direction:column;gap:8px;">
@@ -13,10 +18,11 @@ const fiveStars = html`<div style="display:flex;flex-direction:column;gap:8px;">
 
 test('five-star', () => snapshot('five-star', fiveStars));
 
-test('five-star dark', () => snapshotDark('five-star-dark', fiveStars));
+chromiumTest('five-star dark', () => snapshotDark('five-star-dark', fiveStars));
 
-test('five-star high-contrast', () =>
-  snapshotContrast('five-star-high-contrast', fiveStars));
+chromiumTest('five-star high-contrast', () =>
+  snapshotContrast('five-star-high-contrast', fiveStars),
+);
 
 // Stars scale with the shared Nova icon-size steps.
 test('five-star sizes', () =>

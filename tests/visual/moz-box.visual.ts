@@ -5,7 +5,12 @@ import '../../src/components/moz-box-group/moz-box-group';
 import '../../src/components/moz-box-item/moz-box-item';
 import '../../src/components/moz-box-link/moz-box-link';
 import '../../src/components/moz-button/moz-button';
-import { snapshot, snapshotContrast, snapshotDark } from './snapshot';
+import {
+  chromiumTest,
+  snapshot,
+  snapshotContrast,
+  snapshotDark,
+} from './snapshot';
 
 // Box family: a group composes the outer border + dividers; rows carry the
 // label/description/icon layout, states, and trailing nav icons.
@@ -28,11 +33,13 @@ const boxWidth = (content: TemplateResult) =>
 test('box-group buttons', () =>
   snapshot('box-group-buttons', boxWidth(boxSettings)));
 
-test('box-group buttons dark', () =>
-  snapshotDark('box-group-buttons-dark', boxWidth(boxSettings)));
+chromiumTest('box-group buttons dark', () =>
+  snapshotDark('box-group-buttons-dark', boxWidth(boxSettings)),
+);
 
-test('box-group buttons high-contrast', () =>
-  snapshotContrast('box-group-buttons-high-contrast', boxWidth(boxSettings)));
+chromiumTest('box-group buttons high-contrast', () =>
+  snapshotContrast('box-group-buttons-high-contrast', boxWidth(boxSettings)),
+);
 
 test('box-group mixed', () =>
   snapshot(
