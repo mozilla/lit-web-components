@@ -96,7 +96,7 @@ export const Default: Story = {};
 
 export const Selected: Story = { args: { value: 'week' } };
 
-// Fill mode: spans the container width with equally-sized segments.
+/** Fill mode: spans the container width with equally-sized segments. */
 export const Fill: Story = {
   args: { value: 'week', fill: true },
   render: (args) => html`
@@ -119,7 +119,9 @@ export const Fill: Story = {
   `,
 };
 
-// Long labels in a narrow container take a row each rather than overflowing.
+/**
+ * Long labels in a narrow container take a row each rather than overflowing.
+ */
 export const Stacks: Story = {
   render: () => html`
     <div style="max-width:390px;">
@@ -198,7 +200,9 @@ export const StacksWithoutOverflow: Story = {
 
 export const Small: Story = { args: { size: 'small' } };
 
-// Icon-only segments render as circles; the label stays the accessible name.
+/**
+ * Icon-only segments render as circles; the label stays the accessible name.
+ */
 export const IconOnly: Story = {
   args: { iconOnly: true },
   render: (args) => html`
@@ -248,8 +252,8 @@ export const DisabledItem: Story = {
   `,
 };
 
-// Interaction test: clicking a segment updates `value`, fires the change event
-// with the new value, and flips aria-checked. Test-only so no empty canvas.
+// Clicking a segment updates `value`, fires the change event with the new
+// value, and flips aria-checked.
 export const ClickSelects: Story = {
   tags: ['!dev', '!autodocs'],
   play: async ({ canvasElement }) => {
@@ -392,9 +396,11 @@ export const KeyboardNavigates: Story = {
   },
 };
 
-// Paired with a deck: point the control's `deck` at the deck's `id`. Selecting
-// a segment automatically switches the panel and the control adopts the tabs
-// ARIA pattern (role=tablist/tab + aria-controls).
+/**
+ * Paired with a deck: point the control's `deck` at the deck's `id`. Selecting
+ * a segment automatically switches the panel and the control adopts the tabs
+ * ARIA pattern (role=tablist/tab + aria-controls).
+ */
 export const WithDeck: Story = {
   render: () => html`
     <moz-segmented-control label="View" value="overview" deck="sc-deck">

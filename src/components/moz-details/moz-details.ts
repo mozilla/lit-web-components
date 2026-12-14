@@ -35,7 +35,8 @@ export class MozDetails extends MozLitElement {
   /** Whether toggling is disabled. */
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  // Toggle behavior is shared with moz-card's accordion via DisclosureController; native <summary> still supplies the disclosure role and aria-expanded, so we don't manage them here.
+  // Shared with moz-card's accordion. Native <summary> still supplies the
+  // disclosure role and aria-expanded, so we don't manage them here.
   #disclosure = new DisclosureController(this, {
     get: () => this.open,
     set: (open) => {

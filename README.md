@@ -15,7 +15,7 @@ Mozilla Nova-styled web components written in TypeScript with [Lit](https://lit.
 
 ## What's inside
 
-- `<moz-provider>` provides ambient theme, locale, and high-contrast state to its descendants.
+- `<moz-provider>` wraps your app and supplies theme, locale, and high contrast to the components inside it. The components rely on it.
 - The Nova design tokens, as CSS custom properties and a typed map.
 - A set of Nova-styled components:
   - Actions: `<moz-button>` (default / primary / destructive / ghost / muted, plus icon-only; `menu-id` points it at a panel list), `<moz-chip>`, `<moz-panel-list>` with `<moz-panel-item>` and `<moz-panel-row>` (an anchored action menu, with an optional header, subheadings, separators and submenus).
@@ -39,13 +39,14 @@ npm install @mozilla/lit-web-components
 
 ## Quick start
 
-Load the token layer once at your app root, then import and use the components.
+Load the token layer once at your app root, wrap your app in a `<moz-provider>`, then import and use the components.
 
 ```js
 // Once, at the app entry: the foundation (tokens + document defaults).
 import '@mozilla/lit-web-components/foundation.css';
 
-// Import the components you use (they self-register):
+// Import the provider and the components you use (they self-register):
+import '@mozilla/lit-web-components/components/moz-provider';
 import '@mozilla/lit-web-components/components/moz-button';
 import '@mozilla/lit-web-components/components/moz-icon';
 ```
@@ -53,15 +54,25 @@ import '@mozilla/lit-web-components/components/moz-icon';
 `foundation.css` is everything you need, but you can also import style sheets individually if you need finer control over load order.
 
 ```html
-<moz-button variant="primary" icon-start="edit">Edit</moz-button>
-<moz-icon name="settings" size="large" label="Settings"></moz-icon>
+<moz-provider>
+  <moz-button variant="primary" icon-start="edit">Edit</moz-button>
+  <moz-icon name="settings" size="large" label="Settings"></moz-icon>
+</moz-provider>
 ```
 
 Importing from the package root (`import '@mozilla/lit-web-components'`) registers every component. Importing a per-component subpath pulls in only what you use.
 
 ## Theming and ambient state
 
-Light and dark are pure CSS, and follow the OS by default. To force a scheme for the whole page, set `data-theme` on `<html>`:
+Wrap your app in one `<moz-provider>`. Theming, high contrast, and theme-aware components (such as `<moz-illustration>`'s light and dark artwork) only work inside a provider.
+
+```html
+<moz-provider>
+  <!-- your app -->
+</moz-provider>
+```
+
+Light and dark follow the OS by default. To force a scheme for the whole page, set `data-theme` on `<html>`. The provider picks it up, so there's no need to also bind its `theme`:
 
 ```html
 <html data-theme="dark">
@@ -69,24 +80,19 @@ Light and dark are pure CSS, and follow the OS by default. To force a scheme for
 </html>
 ```
 
-Wrap a subtree in `<moz-provider>` to pin its scheme independently, or to supply locale and high contrast from the app:
+Set `theme` on a provider only to pin a subtree to a different scheme. Providers can nest, including inside another component's shadow root. An inner `auto` provider follows the outer one, and a provider inside a high-contrast one is high contrast too.
 
-```html
-<moz-provider theme="auto" locale="en-US" contrast="auto">
-  <!-- your app -->
-</moz-provider>
-```
-
-- `theme`: `light` | `dark` | `auto` (inherits the page's `data-theme` or an outer provider's theme, else follows the OS).
-- `contrast`: `auto` | `high`. `high` turns on the higher-contrast token set for everything inside. High contrast also responds to the OS automatically through `@media (prefers-contrast)` and `@media (forced-colors)`.
+- `theme`: `light` | `dark` | `auto` (default; follows an outer provider, else the page's `data-theme`, else the OS).
+- `contrast`: `auto` | `high`. `high` turns on the higher-contrast token set for everything inside. Set it on the provider; a `data-contrast` attribute elsewhere does nothing. High contrast also responds to the OS automatically through `@media (prefers-contrast)` and `@media (forced-colors)`.
 - `locale`: BCP-47 locale, broadcast for future internationalization.
 
-The shipped CSS has `light-dark()` pre-compiled so it works in every Firefox ESR (115 predates `light-dark()`). Two consequences:
+The shipped CSS has `light-dark()` pre-compiled so it works in every Firefox ESR (115 predates `light-dark()`). Three consequences:
 
 - Use `data-theme` or `<moz-provider>` to switch schemes. Setting `color-scheme` yourself, inline or in your own stylesheet, won't switch the tokens.
-- `<moz-provider>` redeclares the theme-dependent tokens on itself. So override color tokens on `:root, moz-provider`, not just `:root`, or the override won't reach inside a provider.
+- `<moz-provider>` redeclares the theme-dependent tokens on itself. So override color tokens on `:root, moz-provider`, not just `:root`, or the override won't reach inside a provider. For a provider inside a shadow root, put the override in that shadow root's styles.
+- Your own `light-dark()` isn't compiled for you. In a stylesheet your bundler processes, your build may lower it, but in a Lit `` css`…` `` block nothing does, so it breaks on Firefox ESR 115. Use the tokens, which are already theme-aware, or put theme-dependent values in a processed stylesheet.
 
-Per-component appearance is set through the token scales rather than arbitrary values (see each component below).
+Per-component appearance is set through the token scales rather than arbitrary values (see each component's Storybook page).
 
 ## React
 
@@ -98,7 +104,7 @@ import '@mozilla/lit-web-components/foundation.css';
 
 export function App() {
   return (
-    <MozProvider theme="auto">
+    <MozProvider>
       <MozButton variant="primary" onClick={save}>
         Save
       </MozButton>
@@ -136,13 +142,13 @@ Overriding a foundation token on `:root` (and `moz-provider`, as in [Theming and
 
 ### all-tokens.css
 
-If, for example, you have an exisiting app in a previous design system, and want to attempt a blanket update without consuming these components. `all-tokens.css` re-exports the full set of tokens — foundation plus every component's tokens — on `:root`:
+If, for example, you have an existing app in a previous design system, and want to attempt a blanket update without consuming these components. `all-tokens.css` re-exports the full set of tokens — foundation plus every component's tokens — on `:root`:
 
 ```js
 import '@mozilla/lit-web-components/all-tokens.css';
 ```
 
-It's larger than `tokens.css` and everything sits in the `@layer acorn.tokens` cascade layer, so your own unlayered CSS overrides it without a specificity fight. Theme it with `data-theme` or `<moz-provider>`, as in [Theming and ambient state](#theming-and-ambient-state).
+It's larger than `tokens.css` and everything sits in the `@layer acorn.tokens` cascade layer, so your own unlayered CSS overrides it without a specificity fight. Theme it with `data-theme` or `<moz-provider>`, as in [Theming and ambient state](#theming-and-ambient-state). A `<moz-provider>` inside a shadow root themes the `tokens.css` set but not the extra component tokens from this file.
 
 ### Unmodified Firefox tokens
 
@@ -154,7 +160,7 @@ import '@mozilla/lit-web-components/acorn/acorn-tokens-all.css'; // same tokens 
 // Per-widget :host files: acorn/components/moz-<name>.tokens.css
 ```
 
-They aren't compiled for older browsers: they use native `light-dark()`, so they need Firefox 120+, Chrome 123+ or Safari 17.5+, and don't work in Firefox ESR 115. They also lack the `data-theme`, `<moz-provider theme>` and `[data-contrast='high']` rules. OS-driven light/dark and high contrast (`prefers-contrast`, `forced-colors`) still work. Use `tokens.css` / `all-tokens.css` alongside the components.
+They aren't compiled for older browsers: they use native `light-dark()`, so they need Firefox 120+, Chrome 123+ or Safari 17.5+, and don't work in Firefox ESR 115. They also lack the page-level `data-theme` rules and the scheme switches the components' compiled CSS reads, so don't use them with the components; import `tokens.css` or `all-tokens.css` instead. On their own, OS-driven light/dark and high contrast (`prefers-contrast`, `forced-colors`) still work.
 
 ## Package exports
 

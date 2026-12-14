@@ -86,12 +86,12 @@ export const WithError: Story = {
 };
 export const FullWidth: Story = { args: { fullWidth: true } };
 
-// The row shows the selected hex, so the label moves above it.
+/** The row shows the selected hex, so the label moves above it. */
 export const ShowValue: Story = {
   args: { showValue: true, value: '#0060df' },
 };
 
-// 32px, to line up with the text fields in the same form.
+/** 32px, to line up with the text fields in the same form. */
 export const Small: Story = { args: { size: 'small' } };
 
 export const Sizes: Story = {
@@ -118,7 +118,7 @@ export const Sizes: Story = {
   `,
 };
 
-// Black is the platform's own default for a colour input.
+/** Black is the platform's own default for a colour input. */
 export const DefaultsToBlack: Story = {
   render: () => html`<moz-input-color label="Accent"></moz-input-color>`,
   play: async ({ canvasElement }) => {

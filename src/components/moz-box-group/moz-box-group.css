@@ -1,4 +1,6 @@
-/* Outer edge is an outline, not a border, so overflow: hidden (used to round the slotted rows to the corners) doesn't clip it. Rows expose --box-border-* hooks: drop their side borders and collapse the shared edge into one divider. */
+/* Outer edge is an outline, not a border, so the overflow: hidden that rounds
+ * the slotted rows doesn't clip it. Rows drop their side borders via the
+ * --box-border-* hooks and share one divider between them. */
 :host {
   display: block;
   overflow: hidden;

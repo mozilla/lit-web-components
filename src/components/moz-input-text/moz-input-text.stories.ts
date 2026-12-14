@@ -121,8 +121,10 @@ export const WithLabelIcon: Story = {
   args: { label: 'Homepage', type: 'url', labelIcon: 'link' },
 };
 
-// Access key: moved to the inner control and underlined in the label. (Prefer a
-// letter that doesn't collide with a browser/OS shortcut — e.g. "a" over "n".)
+/**
+ * Access key: moved to the inner control and underlined in the label. (Prefer a
+ * letter that doesn't collide with a browser/OS shortcut — e.g. "a" over "n".)
+ */
 export const WithAccessKey: Story = {
   args: { label: 'Name', accesskey: 'a' },
   play: async ({ canvasElement }) => {
@@ -138,7 +140,9 @@ export const WithAccessKey: Story = {
   },
 };
 
-// Error state: red border, an icon-prefixed message below, and aria-invalid.
+/**
+ * Error state: red border, an icon-prefixed message below, and aria-invalid.
+ */
 export const WithError: Story = {
   args: {
     label: 'Version',
@@ -156,7 +160,9 @@ export const WithError: Story = {
   },
 };
 
-// The clear button appears once there's a value and empties the field on click.
+/**
+ * The clear button appears once there's a value and empties the field on click.
+ */
 export const Clearable: Story = {
   args: { label: 'Search add-ons', value: 'privacy', clearable: true },
   play: async ({ canvasElement }) => {
@@ -180,8 +186,10 @@ export const Types: Story = {
   `,
 };
 
-// Width: 320px by default, `full-width` fills the container, or set a custom
-// inline-size / --field-width.
+/**
+ * Width: 320px by default, `full-width` fills the container, or set a custom
+ * inline-size / --field-width.
+ */
 export const Widths: Story = {
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:16px;inline-size:600px;">
@@ -201,9 +209,7 @@ export const ValuePropagates: Story = {
     const el = canvasElement.querySelector('moz-input-text')!;
     await el.updateComplete;
     const inner = el.shadowRoot!.querySelector('input')!;
-    // Initial value reaches the inner control...
     expect(inner.value).toBe('Ada');
-    // ...and a top-level change propagates down.
     el.value = 'Grace';
     await el.updateComplete;
     expect(inner.value).toBe('Grace');

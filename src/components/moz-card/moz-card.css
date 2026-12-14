@@ -99,7 +99,8 @@
   gap: var(--space-small);
 }
 
-/* Card drops its padding so the summary fills it as a full-card click/focus target; summary and body pad themselves instead. */
+/* The summary fills the card as a full-card click/focus target, so the summary
+ * and body pad themselves instead. */
 :host([variant="accordion"]) .card {
   padding: 0;
 }

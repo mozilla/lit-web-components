@@ -1,22 +1,22 @@
 # Developing lit-web-components
 
-How to build, test, and extend the library, and how the tokens and icons are compiled from Firefox.
+How to build, test, and extend the library, and how the tokens, icons and illustrations are compiled from upstream. This file is the source of truth for how things work; code comments point here rather than repeat it.
 
 ## Prerequisites
 
 - Node.js 24+ and npm.
-- [Bun](https://bun.sh), used to run the token and icon build scripts (they are TypeScript, with no compile step).
+- [Bun](https://bun.sh), used to run the token, icon and illustration build scripts (they are TypeScript, with no compile step).
 - Playwright browsers for the tests — `npm run playwright:install` once (CI runs them from the pinned Playwright image instead).
 
 ## Setup
 
 ```sh
 npm install
-npm run generate   # compile tokens + icons into src/generated (see below)
+npm run generate   # compile tokens, icons and illustrations into src/generated (see below)
 npm run dev        # Storybook at http://localhost:6006
 ```
 
-`src/generated/` is produced by `npm run generate`, so run it whenever the vendored token or icon sources change.
+`src/generated/` is produced by `npm run generate`, so run it whenever the vendored sources change.
 `npm run build` does not run it for you. That is deliberate: you can build the library without regenerating if you have not validated changes to the vendored sources.
 
 > Note: npm here uses an allow-scripts guard. The `esbuild` and `rs-module-lexer` install scripts must be approved (`allowScripts` in `package.json`). They are dev-only and never reach consumers.
@@ -26,7 +26,8 @@ npm run dev        # Storybook at http://localhost:6006
 | Script                              | What it does                                                                                                               |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `npm run dev` / `npm run storybook` | Storybook dev server                                                                                                       |
-| `npm run generate`                  | Compile tokens (`build:tokens`) and icons (`build:icons`) into `src/generated/`                                            |
+| `npm run generate`                  | Compile tokens, icons and illustrations (`build:tokens`, `build:icons`, `build:illustrations`) into `src/generated/`       |
+| `npm run vendor`                    | Refresh `vendor/` from upstream (tokens, icons, illustrations); see [Updating from upstream](#updating-from-upstream)      |
 | `npm run test`                      | Storybook-driven tests via Vitest (browser mode), watch                                                                    |
 | `npm run test:browsers`             | One-shot cross-browser run (Chromium + Firefox + WebKit)                                                                   |
 | `npm run test:coverage`             | Chromium-only run with v8 coverage + thresholds                                                                            |
@@ -36,7 +37,7 @@ npm run dev        # Storybook at http://localhost:6006
 | `npm run test:visual:update:docker` | Regenerate the committed baselines in the pinned Playwright container                                                      |
 | `npm run test:esr:docker`           | Smoke-test `dist/` on a stock Firefox 115 ESR in the pinned Playwright container                                           |
 | `npm run typecheck`                 | `tsc --noEmit`                                                                                                             |
-| `npm run build`                     | Full library build into `dist/` (clean, lib, react, types, assets, manifest)                                               |
+| `npm run build`                     | Full library build into `dist/` (clean, lib, react, types, assets, manifest, then the `check-*` scripts)                   |
 | `npm run build-storybook`           | Static Storybook build                                                                                                     |
 
 ## Project structure
@@ -48,22 +49,29 @@ src/
   context/                       @lit/context definitions (theme, locale, contrast)
   components/<name>/             One component: <name>.ts, <name>.css, <name>.stories.ts
   base.css                       Hand-authored document defaults (font, typography)
-  generated/                     GENERATED: tokens.css, all-tokens.css, tokens.ts,
-                                 icon-options.ts, icons/*, icons.ts, component-tokens/*,
+  generated/                     GENERATED: tokens.css, all-tokens.css, provider-tokens.css,
+                                 tokens.ts, icon-options.ts, icons/*, icons.ts,
+                                 illustrations/*, illustrations.ts, component-tokens/*,
                                  shared-component-tokens/*
 vendor/                          Committed upstream copies (the build inputs)
   design-system/                 Vendored Firefox web token CSS (+ VENDOR.json)
-  icons/                         Vendored Firefox SVGs (+ VENDOR.json)
+  icons/                         Vendored Acorn icon SVGs (+ VENDOR.json)
+  illustrations/                 Vendored Acorn illustration SVGs (+ VENDOR.json)
+assets/icons/                    First-party icon SVGs (brand logos)
 scripts/
-  tokens/build.ts                Token post-processing (contrast layer, TS outputs)
+  tokens/build.ts                Token post-processing (theme + contrast layers, TS outputs)
   icons/build.ts                 Icon pipeline
-  vendor.ts                      Refresh vendor/ from a Firefox checkout
+  illustrations/build.ts         Illustration pipeline
+  */vendor.ts                    Refresh vendor/ from upstream
   clean.ts / copy-assets.ts      Build helpers
+  check-light-dark.ts            Build check: no native light-dark() in dist/
+  check-css-vars.ts              Build check: no var() that nothing defines
+  inject-dts-attrs.ts            Adds attribute types to the emitted .d.ts
 ```
 
-## Tokens and icons come from Firefox
+## Tokens, icons and illustrations come from upstream
 
-The source of truth is Firefox's Nova design system. We vendor a pinned snapshot of the CSS Firefox exports for the web and use its values verbatim.
+The source of truth is Firefox's Nova design system. We vendor pinned snapshots of the CSS Firefox exports for the web and of FirefoxUX/acorn-icons, and use them verbatim.
 
 ### Tokens (`scripts/tokens/build.ts`)
 
@@ -71,14 +79,17 @@ Input: `vendor/design-system/`, a copy of Firefox's `toolkit/themes/shared/desig
 
 The build only adds what the export lacks:
 
-- An app-driven `[data-contrast='high']` layer (`:host([data-contrast='high'])` in component files), mirroring each file's `@media (prefers-contrast)` overrides. Tokens that reference an overridden token are redeclared there too, because a custom property substitutes `var()` where it is declared — inherited from `:root`, it would keep its normal-contrast value.
+- The page-level `color-scheme` rules (`:root`, `:root[data-theme]`); see [Theming](#theming-light-and-dark).
+- `<moz-provider>`'s theme layer: every token that transitively holds a `light-dark()`, redeclared so it resolves against the provider's scheme; see [Theming](#theming-light-and-dark).
+- An app-driven `[data-contrast='high']` layer, mirroring each file's `@media (prefers-contrast)` overrides. Tokens that reference an overridden token are redeclared there too, because a custom property substitutes `var()` where it is declared — inherited from higher up, it would keep its normal-contrast value.
 - `tokens.ts` (a typed token map with fully resolved values, plus `TokenName`) and `icon-options.ts` (the `IconSize` and `IconColor` scales, so `moz-icon`'s props cannot drift from the tokens).
 
 Output:
 
-- `tokens.css`: on `:root`, the foundation tokens plus the component tokens Firefox shares across widgets (`--button-*`, `--card-*`, `--input-*`, `--link-*`, `--panel-*`, …), with `@media (prefers-contrast)` and `@media (forced-colors)` layers and the `[data-contrast='high']` layer.
-- `all-tokens.css`: `tokens.css` plus every component's tokens, all at `:root`.
-- `component-tokens/<name>.css`: tokens Firefox scopes to one widget's `:host` (`--toggle-*`, `--badge-*`, …), with their own accessibility layers. The component imports it as a `CSSResult` via vite-plugin-lit-css, same as its `<name>.css`.
+- `tokens.css`: on `:root`, the foundation tokens plus the component tokens Firefox shares across widgets (`--button-*`, `--card-*`, `--input-*`, `--link-*`, `--panel-*`, …), with `@media (prefers-contrast)` and `@media (forced-colors)` layers, plus the page `color-scheme` rules.
+- `provider-tokens.css`: the provider's theme and `[data-contrast='high']` layers for the `tokens.css` set, as `:host` rules. `moz-provider` adopts it as a shadow stylesheet.
+- `all-tokens.css`: `tokens.css` plus every component's tokens, all at `:root`. The extra component tokens get their provider theme and contrast layers as document-level `moz-provider` rules.
+- `component-tokens/<name>.css`: tokens Firefox scopes to one widget's `:host` (`--toggle-*`, `--badge-*`, …), with their own accessibility layers (`:host([data-contrast='high'])` for the app-driven one). The component imports it as a `CSSResult` via vite-plugin-lit-css, same as its `<name>.css`.
 - `shared-component-tokens/<name>.css`: the shared tokens from `tokens.css`, split back out per component (`button.css`, `card.css`, …) as `:host` files. Every component used to ship its tokens this way in `dist/tokens/`, so these keep those files working for consumers. Our components don't import them.
 - `tokens.ts` and `icon-options.ts`, as above.
 
@@ -88,26 +99,34 @@ Input: `vendor/icons/<size>/`, the desktop SVGs from `github.com/FirefoxUX/acorn
 
 Each icon is normalized for the web: `context-fill` becomes `currentColor`, the root `<svg>`'s fixed size is stripped, and a `viewBox` is ensured. Vendored icons additionally get a single hardcoded fill rewritten to `currentColor`; first-party ones do not, so a logo keeps its palette — write `fill="currentColor"` yourself if you want one to follow text color. Acorn draws each icon at several optical sizes, so each `(name, size)` is emitted as its own module (`icons/<name>-<size>.ts`) and the registry (`icons.ts`) maps name → available sizes → lazy loader; `moz-icon` picks the closest size and a consumer only bundles what it renders.
 
+### Illustrations (`scripts/illustrations/build.ts`)
+
+Input: `vendor/illustrations/`, the desktop `kit/` building blocks and `pictograms/` from the same acorn-icons release as the icons (its one-off `exports/` and `mobile/` assets aren't vendored).
+
+Unlike icons, illustrations are full-colour artwork, so the build keeps their palette and intrinsic `width`/`height` (they render at natural size and scale down via CSS) and only tidies the markup. A trailing `-light`/`-dark` marks a theme variant, paired under one base name; anything else is a single theme-agnostic variant. Each is emitted as its own module (`illustrations/<name>[-<theme>].ts`) behind a lazy-loader registry (`illustrations.ts`), and `moz-illustration` picks the variant from the provider's resolved theme.
+
 ### Updating from upstream
 
-The build scripts do not fetch anything; they compile the committed snapshot in `vendor/`. Two vendor scripts refresh it, each recording its source revision in the matching `VENDOR.json`:
+The build scripts do not fetch anything; they compile the committed snapshot in `vendor/`. Three vendor scripts refresh it, each recording its source revision in the matching `VENDOR.json`:
 
 - `npm run vendor:tokens` — Firefox's web token export from `github.com/mozilla-firefox/firefox`. Sparse-clones the source itself (set `FIREFOX_PATH` to reuse a local checkout, or `FIREFOX_REF` for a branch/tag).
 - `npm run vendor:icons` — icons from `github.com/FirefoxUX/acorn-icons`, pinned to a release tag (override with `ACORN_ICONS_REF`).
+- `npm run vendor:illustrations` — illustrations from the same repo and tag (same `ACORN_ICONS_REF`).
 
-`npm run vendor` runs both. Then run `npm run generate` and review the diff in Storybook.
+`npm run vendor` runs all three. Then run `npm run generate` and review the diff in Storybook.
 
-Two workflows handle drift in CI (not the standard pipeline): the nightly `upstream-sync` for tokens, and `icons-sync`, which opens a bump PR when acorn-icons cuts a newer release.
+Two workflows handle drift in CI (not the standard pipeline): the nightly `upstream-sync` for tokens, and `icons-sync`, which re-vendors icons and illustrations and opens a bump PR when acorn-icons cuts a newer release.
 
 ## Theming (light and dark)
 
-Every Firefox ESR must work, and ESR 115 predates `light-dark()`, so every pipeline (lib, Storybook, both Vitest configs, examples) shares `cssOptions` from `litcss.ts`, which has Lightning CSS lower `light-dark(a, b)` into `var(--lightningcss-light, a) var(--lightningcss-dark, b)`. Wherever a stylesheet declares `color-scheme`, Lightning also emits the two switch properties, with a `prefers-color-scheme` media query for `light dark`. `scripts/copy-assets.ts` lowers the global stylesheets the same way, since they skip Vite, and `scripts/check-light-dark.ts` fails the build if a native `light-dark()` reaches `dist/` (outside the verbatim `dist/acorn/`).
+Every Firefox ESR must work, and ESR 115 predates `light-dark()`, so every pipeline (lib, Storybook, both Vitest configs, examples) shares `cssOptions` from `litcss.ts`, which has Lightning CSS lower `light-dark(a, b)` into `var(--lightningcss-light, a) var(--lightningcss-dark, b)`. Wherever a stylesheet declares `color-scheme`, Lightning also emits the two switch properties, with a `prefers-color-scheme` media query for `light dark`. `scripts/copy-assets.ts` lowers the global stylesheets the same way, since they skip Vite, and `scripts/check-light-dark.ts` fails the build if a native `light-dark()` reaches `dist/` (outside the verbatim `dist/acorn/`). `scripts/check-css-vars.ts` also runs in the build and fails on a `var()` (without a fallback) that nothing defines.
 
 The switches are plain inherited custom properties, so the rest follows from where they're set:
 
 - **Page:** the token layer sets `color-scheme: light dark` on `:root` (follow the OS), and `:root[data-theme='light' | 'dark']` forces a scheme. These rules live in the generated `tokens.css` / `all-tokens.css`, not `base.css`: the lowered tokens are invalid without the switches, and an unlayered `base.css` rule would beat `data-theme`.
 - **Subtree:** `<moz-provider>` declares `color-scheme` in `:host([theme])` rules, never inline, because only stylesheet rules get compiled into switches. `auto` declares nothing, so it inherits the page's or an outer provider's scheme. The switches inherit into its light DOM and into nested shadow roots, so lowered component styles resolve per subtree.
-- **Tokens:** a custom property substitutes `var()` where it's declared, so a token on `:root` resolves against `:root`'s switches. `themeBlock` in `scripts/tokens/build.ts` redeclares every token that transitively holds a `light-dark()` (media variants included) on `moz-provider`, where it resolves against the provider's switches. The contrast block comes after it and also matches providers nested inside a high-contrast one, so high contrast still wins.
+- **Tokens:** a custom property substitutes `var()` where it's declared, so a token on `:root` resolves against `:root`'s switches. `scripts/tokens/build.ts` emits `provider-tokens.css`, which redeclares every token that transitively holds a `light-dark()` (media variants included) on the provider's `:host`, where it resolves against the provider's switches. It's a shadow stylesheet rather than a document rule so it reaches providers inside other shadow roots, and a consumer's `moz-provider { … }` override still wins because outer-tree rules beat `:host`. The `:host([data-contrast='high'])` block comes after it, so high contrast still wins.
+- **Context:** the provider resolves `auto` before passing it on (its own theme, else an outer provider's, else the page's `data-theme`), so JS consumers like `moz-illustration` agree with the CSS and only fall back to `prefers-color-scheme` for a true `auto`.
 
 Consumers' own builds can't break this, since no `light-dark()` is left to rewrite. The cost is that a consumer's `:root` override of a color token doesn't reach inside a provider (the README says to override on `:root, moz-provider`), and setting `color-scheme` outside these rules doesn't switch the tokens.
 
@@ -116,7 +135,7 @@ Consumers' own builds can't break this, since no `light-dark()` is left to rewri
 High contrast is available two ways:
 
 - OS-driven, automatically, through upstream's `@media (prefers-contrast)` and `@media (forced-colors)` layers (`:root` and component `:host`). The bare `(prefers-contrast)` query matches `less` and `custom` as well as `more`.
-- App-driven, through `<moz-provider contrast="high">`. The provider sets a `data-contrast` attribute, and `MozLitElement` reflects it onto each component host so the component's own `:host([data-contrast='high'])` overrides apply. The `:root` overrides match only the outermost `data-contrast` element (the provider) and reach components by inheritance; matching every reflected host would override the component's own `:host` declarations. The app trigger uses the prefers-contrast set only. forced-colors stays `@media`-only, because its system colors are meant to be controlled by the OS.
+- App-driven, through `<moz-provider contrast="high">`. The provider sets a `data-contrast` attribute, and `MozLitElement` reflects it onto each component host so the component's own `:host([data-contrast='high'])` overrides apply. The provider's own shadow stylesheet carries the foundation overrides under `:host([data-contrast='high'])`, and they reach components by inheritance. A provider nested in a high-contrast one consumes that context and sets `data-contrast` on itself, so its theme redeclarations don't reset its subtree. The app trigger uses the prefers-contrast set only. forced-colors stays `@media`-only, because its system colors are meant to be controlled by the OS.
 
 ## Component status badges
 
@@ -143,7 +162,9 @@ npm run test:browsers     # one-shot, Chromium + Firefox + WebKit
 npm run test:coverage     # Chromium-only, v8 coverage + thresholds
 ```
 
-A plain run exercises Chromium and Firefox. Coverage uses the v8 provider, which only instruments Chromium, so the coverage run is Chromium-only.
+A plain run exercises Chromium, Firefox and WebKit. Coverage uses the v8 provider, which only instruments Chromium, so the coverage run is Chromium-only; CI pairs it with a `--project=firefox --project=webkit` run so no engine runs twice.
+
+Stories that exist only as tests are tagged `!dev` and `!autodocs`: they still run in Vitest but stay out of the sidebar and the docs page. Only a `/** */` comment directly above a story export shows in the docs; use `//` for notes meant for contributors.
 
 ### Visual snapshots
 
@@ -182,7 +203,7 @@ The `esr` CI job runs the same steps. To bump Firefox, take the newest `115.x es
 - ES modules that mirror `src/` (per-component files, code-split icons); `lit` and `@lit/context` stay external.
 - `.d.ts` type declarations and maps.
 - `custom-elements.json` (Custom Elements Manifest).
-- `tokens/tokens.css` and `base.css`, plus `tokens/<component>.css` (each component's raw `:host` token layer, from `component-tokens/` and `shared-component-tokens/`; not the recommended consumption path, but available).
+- `foundation.css` (tokens + base in one import), `tokens/tokens.css`, `all-tokens.css` and `base.css`, plus `tokens/<component>.css` (each component's raw `:host` token layer, from `component-tokens/` and `shared-component-tokens/`; not the recommended consumption path, but available).
 - `acorn/`: a straight copy of `vendor/design-system/` (Firefox's web token export plus `VENDOR.json`), for consumers who want upstream's files unmodified.
 - `react/index.js`: the React wrappers, with `@lit/react` bundled and react and lit kept external.
 

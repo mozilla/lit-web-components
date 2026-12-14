@@ -106,7 +106,7 @@ export const WithError: Story = {
   },
 };
 
-// One control over the five native date/time types.
+/** One control over the five native date/time types. */
 export const Types: Story = {
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:16px;">

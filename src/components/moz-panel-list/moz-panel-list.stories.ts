@@ -48,8 +48,10 @@ type Story = StoryObj<Args>;
 
 export const Default: Story = {};
 
-// `stay-open` drops the list into normal flow with its dismiss handling off, so
-// the surface can be inspected without a trigger. Not for production use.
+/**
+ * `stay-open` drops the list into normal flow with its dismiss handling off, so
+ * the surface can be inspected without a trigger. Not for production use.
+ */
 export const Open: Story = {
   render: () => html`
     <moz-panel-list stay-open open label="Add-on actions">
@@ -71,7 +73,7 @@ export const DisabledItem: Story = {
   `,
 };
 
-// A nested list in the `submenu` slot opens on hover, Enter, or Right.
+/** A nested list in the `submenu` slot opens on hover, Enter, or Right. */
 export const Submenu: Story = {
   render: () => html`
     <moz-button icon-only="Add-on actions" icon-start="app-menu" menu-id="submenu-demo">
@@ -91,7 +93,7 @@ export const Submenu: Story = {
   `,
 };
 
-// Used like a `<select>` dropdown, the list takes its anchor's width.
+/** Used like a `<select>` dropdown, the list takes its anchor's width. */
 export const MinWidthFromAnchor: Story = {
   args: { minWidthFromAnchor: true },
   render: (args) => html`
@@ -110,10 +112,12 @@ export const MinWidthFromAnchor: Story = {
   `,
 };
 
-// A `heading` adds a titled header above the rows, separated from them. The
-// title is centred regardless of which side holds a button; `back-label` adds a
-// back button that fires `moz-panel-list:back` and leaves the list open, and
-// `header-end` takes a control of your own.
+/**
+ * A `heading` adds a titled header above the rows, separated from them. The
+ * title is centred regardless of which side holds a button; `back-label` adds a
+ * back button that fires `moz-panel-list:back` and leaves the list open, and
+ * `header-end` takes a control of your own.
+ */
 export const Header: Story = {
   render: () => html`
     <moz-panel-list
@@ -134,8 +138,10 @@ export const Header: Story = {
   `,
 };
 
-// A heading among the rows captions the ones that follow it — Firefox's subview
-// subheader.
+/**
+ * A heading among the rows captions the ones that follow it — Firefox's subview
+ * subheader.
+ */
 export const Subheadings: Story = {
   render: () => html`
     <moz-panel-list stay-open open label="Versions">
@@ -150,8 +156,10 @@ export const Subheadings: Story = {
   `,
 };
 
-// More rows than fit: a chevron at the scrolled-away end hints that the list
-// continues, so a clipped list doesn't read as a complete one.
+/**
+ * More rows than fit: a chevron at the scrolled-away end hints that the list
+ * continues, so a clipped list doesn't read as a complete one.
+ */
 export const Overflow: Story = {
   render: () => html`
     <moz-panel-list stay-open open label="Versions" style="max-block-size:160px;">
@@ -349,8 +357,10 @@ export const SubmenuOpensOnArrowKey: Story = {
   },
 };
 
-// Any element can be the trigger: point `anchor` at its `id` and call the
-// list's own `toggle()`. A native button carries the ARIA itself.
+/**
+ * Any element can be the trigger: point `anchor` at its `id` and call the
+ * list's own `toggle()`. A native button carries the ARIA itself.
+ */
 export const AnchorAttribute: Story = {
   render: () => html`
     <button

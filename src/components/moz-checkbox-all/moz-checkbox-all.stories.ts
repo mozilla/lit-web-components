@@ -27,7 +27,7 @@ type Story = StoryObj;
 
 export const Default: Story = {};
 
-// Some-but-not-all checked shows the indeterminate state on the select-all.
+/** Some-but-not-all checked shows the indeterminate state on the select-all. */
 export const SomeChecked: Story = {
   render: () => html`
     <moz-fieldset label="Sync your data">
@@ -39,7 +39,7 @@ export const SomeChecked: Story = {
   `,
 };
 
-// A disabled option is left out of both the tally and the toggle.
+/** A disabled option is left out of both the tally and the toggle. */
 export const WithDisabled: Story = {
   render: () => html`
     <moz-fieldset label="Sync your data">
@@ -65,24 +65,20 @@ export const Coordinates: Story = {
     await all.updateComplete;
     await wait();
 
-    // Nothing checked: neither checked nor indeterminate.
     expect(all.checked).toBe(false);
     expect(all.indeterminate).toBe(false);
 
-    // Check one option -> the select-all is indeterminate.
     boxes[0].shadowRoot!.querySelector('input')!.click();
     await wait();
     expect(all.indeterminate).toBe(true);
     expect(all.checked).toBe(false);
 
-    // Toggle the select-all on -> every option follows, no longer mixed.
     all.shadowRoot!.querySelector('input')!.click();
     await wait();
     expect(boxes.every((b) => b.checked)).toBe(true);
     expect(all.checked).toBe(true);
     expect(all.indeterminate).toBe(false);
 
-    // Toggle it off -> every option clears.
     all.shadowRoot!.querySelector('input')!.click();
     await wait();
     expect(boxes.some((b) => b.checked)).toBe(false);
@@ -106,13 +102,11 @@ export const IgnoresDisabled: Story = {
     await all.updateComplete;
     await wait();
 
-    // Check the only enabled option -> the select-all reads as fully checked.
     enabled.shadowRoot!.querySelector('input')!.click();
     await wait();
     expect(all.checked).toBe(true);
     expect(all.indeterminate).toBe(false);
 
-    // Toggling all off leaves the disabled option untouched.
     all.shadowRoot!.querySelector('input')!.click();
     await wait();
     expect(disabled.checked).toBe(false);

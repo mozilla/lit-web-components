@@ -88,17 +88,14 @@ export const WithoutMessage: Story = {
   },
 };
 
-// Visible example (renders the close button). The dismiss *behavior* is
-// covered separately below, because a play that removes the bar would leave
-// this story's canvas empty.
+// Dismissal is tested in DismissBehavior: a play that removes the bar would
+// leave this story's canvas empty.
 export const Dismissable: Story = {
   args: { dismissable: true },
 };
 
-// Interaction test only: clicking close fires the cancelable event and, when
-// unprevented, removes the bar. Tagged test-only (`!dev`/`!autodocs`) so it
-// still runs under Vitest/CI but doesn't show an empty canvas in the sidebar or
-// docs.
+// Clicking close fires the cancelable event and, when unprevented, removes the
+// bar.
 export const DismissBehavior: Story = {
   tags: ['!dev', '!autodocs'],
   args: { dismissable: true },

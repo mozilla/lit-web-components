@@ -48,7 +48,7 @@ export const Half: Story = { args: { rating: 2.5 } };
 export const Full: Story = { args: { rating: 5 } };
 export const Partial: Story = { args: { rating: 3.5 } };
 
-// Interactive: click or use the arrow keys to pick a whole-star rating.
+/** Interactive: click or use the arrow keys to pick a whole-star rating. */
 export const Selectable: Story = { args: { rating: 0, selectable: true } };
 
 export const Scale: Story = {
@@ -61,7 +61,7 @@ export const Scale: Story = {
   `,
 };
 
-// Stars scale with the shared Nova icon-size steps.
+/** Stars scale with the shared Nova icon-size steps. */
 export const Sizes: Story = {
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:12px;align-items:start;">

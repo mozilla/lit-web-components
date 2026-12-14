@@ -64,9 +64,9 @@ console.log('wrote dist/tokens/<component>.css');
 // files without our additions. VENDOR.json records the revision. Left
 // unlowered, so each file carries the support caveat instead.
 const ACORN_NOTE = `/* Unmodified Firefox web token export. Uses native light-dark(), so it needs
- * Firefox 120+ / Chrome 123+ / Safari 17.5+, and lacks the data-theme,
- * <moz-provider theme> and [data-contrast] rules. For Firefox ESR 115 and the components, use
- * @mozilla/lit-web-components/tokens.css or all-tokens.css instead. */
+ * Firefox 120+ / Chrome 123+ / Safari 17.5+, and lacks the data-theme rules and
+ * the scheme switches the components read. For Firefox ESR 115 and the
+ * components, use @mozilla/lit-web-components/tokens.css or all-tokens.css. */
 `;
 cpSync('vendor/design-system', 'dist/acorn', { recursive: true });
 for (const file of readdirSync('dist/acorn', { recursive: true })) {

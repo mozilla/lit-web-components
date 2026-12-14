@@ -13,16 +13,7 @@ import { basename, join } from 'node:path';
 //   src/generated/icons/<name>-<size>.ts  - `export default "<svg>"` (per icon)
 //   src/generated/icons.ts                - a registry of lazy loaders keyed
 //                                            name -> optical size -> loader
-//
-// Acorn ships optically-tuned SVGs per size (icons/desktop/<size>/). We key the
-// registry by base name and expose every size that name is drawn at, so the
-// component can pick the closest optical variant and fall back across sizes.
-// Each icon is a separate `import()` chunk, so a consumer only bundles what it
-// renders.
-//
-// Acorn icons use the browser `context-fill` model, which doesn't exist on the
-// web: we rewrite it to currentColor (so moz-icon colours via text colour) and
-// strip fixed width/height so CSS controls size.
+// DEVELOPMENT.md's Icons section covers the normalisation and why.
 
 const OUT = 'src/generated';
 const ICONS_OUT = join(OUT, 'icons');

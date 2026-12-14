@@ -64,7 +64,9 @@ export const LargeIcon: Story = {
   },
 };
 
-// Trailing action(s) via the `actions-end` slot; `actions-start` mirrors it.
+/**
+ * Trailing action(s) via the `actions-end` slot; `actions-start` mirrors it.
+ */
 export const WithActions: Story = {
   render: (args) => html`
     <moz-box-item
@@ -106,7 +108,7 @@ export const ActionsSlots: Story = {
   },
 };
 
-// The default slot replaces the text content for fully custom rows.
+/** The default slot replaces the text content for fully custom rows. */
 export const CustomContent: Story = {
   render: () => html`
     <moz-box-item>

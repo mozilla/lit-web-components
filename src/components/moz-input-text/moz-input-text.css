@@ -1,4 +1,5 @@
-/* Wrapper so the border and focus ring surround the icon, input, and clear button together, not just the input. */
+/* Wrapper so the border and focus ring surround the icon, input, and clear
+ * button together, not just the input. */
 .field {
   display: flex;
   align-items: center;
@@ -65,7 +66,7 @@
   border-color: var(--border-color-error);
 }
 
-/* Recolor the focus-within outline to the error color so error and focus don't clash. */
+/* Recolor the focus ring to the error color so error and focus don't clash. */
 :host([data-state~="error"]) .field:focus-within {
   outline-color: var(--border-color-error);
 }

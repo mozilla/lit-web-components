@@ -50,7 +50,7 @@ export const Open: Story = { args: { open: true } };
 export const Disabled: Story = { args: { disabled: true } };
 export const DisabledOpen: Story = { args: { disabled: true, open: true } };
 
-// Rich label via the `heading` slot (overrides the attribute).
+/** Rich label via the `heading` slot (overrides the attribute). */
 export const HeadingSlot: Story = {
   render: (args) => html`
     <moz-details ?open=${args.open}>
@@ -60,7 +60,7 @@ export const HeadingSlot: Story = {
   `,
 };
 
-// A stack of disclosures reads as an accordion.
+/** A stack of disclosures reads as an accordion. */
 export const Accordion: Story = {
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:8px;max-width:480px;">
