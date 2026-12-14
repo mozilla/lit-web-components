@@ -118,6 +118,22 @@ import { tokens, type TokenName } from '@mozilla/lit-web-components/tokens';
 
 `tokens.css` mirrors Firefox's web export: the foundation plus the component tokens Firefox shares across widgets (`--button-*`, `--card-*`, `--input-*`, …). Tokens specific to one widget (`--toggle-*`, `--badge-*`, …) are scoped to that component's shadow root, so they don't leak into the global surface by default.
 
+Many shared tokens alias a foundation token, and they resolve once, on `:root`. So overriding the foundation token on part of the page doesn't reach them. Override the specific token instead:
+
+```css
+/* No effect on the buttons: --button-background-color-primary resolved on :root. */
+.promo {
+  --color-accent-primary: green;
+}
+
+/* Works. */
+.promo moz-button {
+  --button-background-color-primary: green;
+}
+```
+
+Overriding a foundation token on `:root` (and `moz-provider`, as in [Theming and ambient state](#theming-and-ambient-state)) still changes it everywhere.
+
 ### all-tokens.css
 
 If, for example, you have an exisiting app in a previous design system, and want to attempt a blanket update without consuming these components. `all-tokens.css` re-exports the full set of tokens — foundation plus every component's tokens — on `:root`:

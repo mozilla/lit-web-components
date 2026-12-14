@@ -32,6 +32,27 @@ chromiumTest('card high-contrast', () =>
   snapshotContrast('card-high-contrast', cardSpacing),
 );
 
+const cardOutline = html`<div
+  style="display:flex;gap:16px;align-items:flex-start;"
+>
+  <moz-card heading="Default" style="inline-size:240px;"
+    >Filled surface with a shadow.</moz-card
+  >
+  <moz-card heading="Outline" appearance="outline" style="inline-size:240px;"
+    >Flat surface with a --border-color border.</moz-card
+  >
+</div>`;
+
+test('card outline', () => snapshot('card-outline', cardOutline));
+
+chromiumTest('card outline dark', () =>
+  snapshotDark('card-outline-dark', cardOutline),
+);
+
+chromiumTest('card outline high-contrast', () =>
+  snapshotContrast('card-outline-high-contrast', cardOutline),
+);
+
 test('card media and actions', () =>
   snapshot(
     'card-media-actions',
