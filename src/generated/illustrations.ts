@@ -266,6 +266,9 @@ export const illustrationLoaders = {
   "kit-toggle": {
     default: () => import("./illustrations/kit-toggle.js"),
   },
+  "kit-unplug-error": {
+    default: () => import("./illustrations/kit-unplug-error.js"),
+  },
   "kit-walk-portal": {
     default: () => import("./illustrations/kit-walk-portal.js"),
   },

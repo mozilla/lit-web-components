@@ -1,8 +1,8 @@
 {
   "source": "acorn-icons: icons/desktop/<size>/*.svg",
   "repo": "github.com/FirefoxUX/acorn-icons",
-  "ref": "v1.162.1",
-  "revision": "cab382ba2b473ef4bc1292f60f2c8e4462256549",
-  "vendored": "2026-12-07",
+  "ref": "v1.163.0",
+  "revision": "f0d72917c8dec923998921245a73aba615032d23",
+  "vendored": "2026-12-14",
   "notes": "Desktop icon set (sizes: 12, 15, 16, 20, 22, 32, 40). Nova single-design SVGs; the build normalises context-fill to currentColor."
 }
