@@ -467,6 +467,8 @@ export const tokens = {
   '--popup-box-shadow': "0 0.375px 1.5px light-dark(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06)), 0 3px 12px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12))",
   '--sidebar-background-color': "light-dark(white, rgb(28, 27, 34))",
   '--sidebar-border-color': "light-dark(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 6%, transparent))",
+  '--sidebar-max-width': "75vw",
+  '--sidebar-min-width': "14em",
   '--sidebar-motion-duration-enter': "200ms",
   '--sidebar-motion-duration-exit': "160ms",
   '--sidebar-motion-easing': "cubic-bezier(0.2, 0, 0, 1)",
@@ -475,6 +477,8 @@ export const tokens = {
   '--sidebar-panel-motion-duration-enter': "230ms",
   '--sidebar-panel-motion-duration-exit': "190ms",
   '--sidebar-text-color': "light-dark(rgb(21, 20, 26), rgb(249, 249, 250))",
+  '--sidebar-width': "280px",
+  '--sidebar-width-narrow': "118px",
   '--size-image-xsmall': "40px",
   '--size-image-small': "48px",
   '--size-image-medium': "56px",
@@ -491,8 +495,6 @@ export const tokens = {
   '--size-layout-medium': "300px",
   '--size-layout-large': "400px",
   '--size-layout-xlarge': "500px",
-  '--size-sidebar': "280px",
-  '--size-sidebar-narrow': "118px",
   '--space-xxsmall': "0.125rem",
   '--space-xsmall': "0.25rem",
   '--space-small': "0.5rem",
@@ -1038,6 +1040,8 @@ export type TokenName =
   | '--popup-box-shadow'
   | '--sidebar-background-color'
   | '--sidebar-border-color'
+  | '--sidebar-max-width'
+  | '--sidebar-min-width'
   | '--sidebar-motion-duration-enter'
   | '--sidebar-motion-duration-exit'
   | '--sidebar-motion-easing'
@@ -1046,6 +1050,8 @@ export type TokenName =
   | '--sidebar-panel-motion-duration-enter'
   | '--sidebar-panel-motion-duration-exit'
   | '--sidebar-text-color'
+  | '--sidebar-width'
+  | '--sidebar-width-narrow'
   | '--size-image-xsmall'
   | '--size-image-small'
   | '--size-image-medium'
@@ -1062,8 +1068,6 @@ export type TokenName =
   | '--size-layout-medium'
   | '--size-layout-large'
   | '--size-layout-xlarge'
-  | '--size-sidebar'
-  | '--size-sidebar-narrow'
   | '--space-xxsmall'
   | '--space-xsmall'
   | '--space-small'
