@@ -1,5 +1,6 @@
 import { html } from 'lit';
 import { test } from 'vitest';
+import { server } from 'vitest/browser';
 import '../../src/components/moz-input-date/moz-input-date';
 import {
   chromiumTest,
@@ -8,16 +9,28 @@ import {
   snapshotDark,
 } from './snapshot';
 
+// WebKit fills an empty date input with today's date, read from the OS clock,
+// so a mocked Date can't pin it. Hide the text of empty inputs there; the
+// field's box, label and required marker still render.
+const hideEmptyText =
+  server.browser === 'webkit'
+    ? html`<style>
+        moz-input-date.empty::part(input) {
+          color: transparent;
+        }
+      </style>`
+    : '';
+
 // One column covering: empty, filled, description, required, error, disabled.
-const inputs = html`<div style="display:flex;flex-direction:column;gap:16px;">
-  <moz-input-date label="Release date"></moz-input-date>
+const inputs = html`${hideEmptyText}<div style="display:flex;flex-direction:column;gap:16px;">
+  <moz-input-date class="empty" label="Release date"></moz-input-date>
   <moz-input-date label="Release date" value="2026-04-01"></moz-input-date>
   <moz-input-date
     label="Release date"
     value="2026-04-01"
     description="When the add-on should go live."
   ></moz-input-date>
-  <moz-input-date label="Release date" required></moz-input-date>
+  <moz-input-date class="empty" label="Release date" required></moz-input-date>
   <moz-input-date
     label="Release date"
     value="2020-01-01"
