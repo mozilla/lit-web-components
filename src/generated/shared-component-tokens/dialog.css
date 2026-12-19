@@ -6,5 +6,6 @@
     --dialog-border-radius: var(--popup-border-radius);
     --dialog-box-shadow: var(--popup-box-shadow);
     --dialog-padding: var(--space-large);
+    --dialog-text-color: var(--popup-text-color);
   }
 }
