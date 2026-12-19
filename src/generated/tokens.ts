@@ -25,6 +25,14 @@ export const tokens = {
   '--border-radius-large': "16px",
   '--border-radius-xlarge': "24px",
   '--border-width': "1px",
+  '--box-shadow-blur-radius-level-1-layer-1': "1px",
+  '--box-shadow-blur-radius-level-1-layer-2': "2px",
+  '--box-shadow-blur-radius-level-2-layer-1': "0.75px",
+  '--box-shadow-blur-radius-level-2-layer-2': "6px",
+  '--box-shadow-blur-radius-level-3-layer-1': "1.5px",
+  '--box-shadow-blur-radius-level-3-layer-2': "12px",
+  '--box-shadow-blur-radius-level-4-layer-1': "2px",
+  '--box-shadow-blur-radius-level-4-layer-2': "16px",
   '--box-shadow-color-darker-layer-1': "light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.2))",
   '--box-shadow-color-darker-layer-2': "light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.4))",
   '--box-shadow-color-lighter-layer-1': "light-dark(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06))",
@@ -33,6 +41,15 @@ export const tokens = {
   '--box-shadow-level-2': "0 0.25px 0.75px light-dark(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06)), 0 2px 6px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12))",
   '--box-shadow-level-3': "0 0.375px 1.5px light-dark(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06)), 0 3px 12px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12))",
   '--box-shadow-level-4': "0 0.5px 2px light-dark(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06)), 0 4px 16px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12))",
+  '--box-shadow-offset-x': "0",
+  '--box-shadow-offset-y-level-1-layer-1': "0",
+  '--box-shadow-offset-y-level-1-layer-2': "1px",
+  '--box-shadow-offset-y-level-2-layer-1': "0.25px",
+  '--box-shadow-offset-y-level-2-layer-2': "2px",
+  '--box-shadow-offset-y-level-3-layer-1': "0.375px",
+  '--box-shadow-offset-y-level-3-layer-2': "3px",
+  '--box-shadow-offset-y-level-4-layer-1': "0.5px",
+  '--box-shadow-offset-y-level-4-layer-2': "4px",
   '--button-attention-dot-color': "light-dark(#008865, #90e3c6)",
   '--button-background-color': "transparent",
   '--button-background-color-hover': "light-dark(#d2c8ec, #75669f)",
@@ -225,8 +242,6 @@ export const tokens = {
   '--color-blue-70': "#23327b",
   '--color-blue-80': "#17214c",
   '--color-blue-90': "#111524",
-  '--color-blue-100': "oklch(27% 0.1 260)",
-  '--color-blue-110': "oklch(20% 0.05 260)",
   '--color-cyan-0': "#ebf4f5",
   '--color-cyan-10': "#c3eef8",
   '--color-cyan-20': "#8fddf0",
@@ -237,8 +252,6 @@ export const tokens = {
   '--color-cyan-70': "#034554",
   '--color-cyan-80': "#002d38",
   '--color-cyan-90': "#011c23",
-  '--color-cyan-100': "oklch(27% 0.1 205)",
-  '--color-cyan-110': "oklch(20% 0.05 205)",
   '--color-gray-0': "#fcfbff",
   '--color-gray-05': "#f7f6fb",
   '--color-gray-10': "#efedf2",
@@ -269,8 +282,6 @@ export const tokens = {
   '--color-green-70': "#004933",
   '--color-green-80': "#003020",
   '--color-green-90': "#001e12",
-  '--color-green-100': "oklch(27% 0.1 145)",
-  '--color-green-110': "oklch(20% 0.05 145)",
   '--color-orange-0': "#f8f0ec",
   '--color-orange-10': "#ffdbc5",
   '--color-orange-20': "#febd99",
@@ -281,8 +292,6 @@ export const tokens = {
   '--color-orange-70': "#701c07",
   '--color-orange-80': "#461209",
   '--color-orange-90': "#250e0b",
-  '--color-orange-100': "oklch(27% 0.1 50)",
-  '--color-orange-110': "oklch(20% 0.05 50)",
   '--color-pink-0': "#f7eff3",
   '--color-pink-10': "#ffd5ee",
   '--color-pink-20': "#ffb0e2",
@@ -293,8 +302,6 @@ export const tokens = {
   '--color-pink-70': "#5f1854",
   '--color-pink-80': "#3c1334",
   '--color-pink-90': "#1e111b",
-  '--color-pink-100': "oklch(27% 0.1 360)",
-  '--color-pink-110': "oklch(20% 0.05 360)",
   '--color-purple-0': "#faebff",
   '--color-purple-10': "#f6d7ff",
   '--color-purple-20': "#e8b7ff",
@@ -306,7 +313,6 @@ export const tokens = {
   '--color-purple-80': "#311842",
   '--color-purple-90': "#1a1220",
   '--color-purple-100': "oklch(27% 0.1 315)",
-  '--color-purple-110': "oklch(20% 0.05 315)",
   '--color-red-0': "#fcf2f3",
   '--color-red-10': "#ffd9df",
   '--color-red-20': "#ffb6bf",
@@ -317,8 +323,6 @@ export const tokens = {
   '--color-red-70': "#69172d",
   '--color-red-80': "#42121f",
   '--color-red-90': "#211014",
-  '--color-red-100': "oklch(27% 0.1 15)",
-  '--color-red-110': "oklch(20% 0.05 15)",
   '--color-violet-0': "#f5ecff",
   '--color-violet-10': "#eaddff",
   '--color-violet-20': "#d4c1ff",
@@ -362,12 +366,12 @@ export const tokens = {
   '--color-yellow-80': "#3e1d00",
   '--color-yellow-90': "#270f00",
   '--color-yellow-100': "oklch(27% 0.13 90)",
-  '--color-yellow-110': "oklch(20% 0.08 90)",
   '--dialog-background-color': "light-dark(#ffffff, #252428)",
   '--dialog-border-color': "color-mix(in srgb, currentColor 24%, transparent)",
   '--dialog-border-radius': "24px",
   '--dialog-box-shadow': "0 0.375px 1.5px light-dark(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06)), 0 3px 12px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12))",
   '--dialog-padding': "1rem",
+  '--dialog-text-color': "light-dark(#180e30, #f2f0f8)",
   '--focus-outline': "2px solid light-dark(#764edd, #b89cff)",
   '--focus-outline-color': "light-dark(#764edd, #b89cff)",
   '--focus-outline-inset': "calc(-1 * 2px)",
@@ -438,6 +442,8 @@ export const tokens = {
   '--panel-menuitem-border-radius': "16px",
   '--panel-menuitem-margin': "0 8px",
   '--panel-menuitem-margin-inline': "8px",
+  '--panel-menuitem-motion-duration-hover': "100ms",
+  '--panel-menuitem-motion-easing': "cubic-bezier(0.2, 0.8, 0.2, 1)",
   '--panel-menuitem-padding': "8px 8px",
   '--panel-menuitem-padding-block': "8px",
   '--panel-menuitem-padding-inline': "8px",
@@ -465,6 +471,7 @@ export const tokens = {
   '--popup-border-color': "color-mix(in srgb, currentColor 24%, transparent)",
   '--popup-border-radius': "24px",
   '--popup-box-shadow': "0 0.375px 1.5px light-dark(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06)), 0 3px 12px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12))",
+  '--popup-text-color': "light-dark(#180e30, #f2f0f8)",
   '--sidebar-background-color': "light-dark(white, rgb(28, 27, 34))",
   '--sidebar-border-color': "light-dark(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 6%, transparent))",
   '--sidebar-max-width': "75vw",
@@ -598,6 +605,14 @@ export type TokenName =
   | '--border-radius-large'
   | '--border-radius-xlarge'
   | '--border-width'
+  | '--box-shadow-blur-radius-level-1-layer-1'
+  | '--box-shadow-blur-radius-level-1-layer-2'
+  | '--box-shadow-blur-radius-level-2-layer-1'
+  | '--box-shadow-blur-radius-level-2-layer-2'
+  | '--box-shadow-blur-radius-level-3-layer-1'
+  | '--box-shadow-blur-radius-level-3-layer-2'
+  | '--box-shadow-blur-radius-level-4-layer-1'
+  | '--box-shadow-blur-radius-level-4-layer-2'
   | '--box-shadow-color-darker-layer-1'
   | '--box-shadow-color-darker-layer-2'
   | '--box-shadow-color-lighter-layer-1'
@@ -606,6 +621,15 @@ export type TokenName =
   | '--box-shadow-level-2'
   | '--box-shadow-level-3'
   | '--box-shadow-level-4'
+  | '--box-shadow-offset-x'
+  | '--box-shadow-offset-y-level-1-layer-1'
+  | '--box-shadow-offset-y-level-1-layer-2'
+  | '--box-shadow-offset-y-level-2-layer-1'
+  | '--box-shadow-offset-y-level-2-layer-2'
+  | '--box-shadow-offset-y-level-3-layer-1'
+  | '--box-shadow-offset-y-level-3-layer-2'
+  | '--box-shadow-offset-y-level-4-layer-1'
+  | '--box-shadow-offset-y-level-4-layer-2'
   | '--button-attention-dot-color'
   | '--button-background-color'
   | '--button-background-color-hover'
@@ -798,8 +822,6 @@ export type TokenName =
   | '--color-blue-70'
   | '--color-blue-80'
   | '--color-blue-90'
-  | '--color-blue-100'
-  | '--color-blue-110'
   | '--color-cyan-0'
   | '--color-cyan-10'
   | '--color-cyan-20'
@@ -810,8 +832,6 @@ export type TokenName =
   | '--color-cyan-70'
   | '--color-cyan-80'
   | '--color-cyan-90'
-  | '--color-cyan-100'
-  | '--color-cyan-110'
   | '--color-gray-0'
   | '--color-gray-05'
   | '--color-gray-10'
@@ -842,8 +862,6 @@ export type TokenName =
   | '--color-green-70'
   | '--color-green-80'
   | '--color-green-90'
-  | '--color-green-100'
-  | '--color-green-110'
   | '--color-orange-0'
   | '--color-orange-10'
   | '--color-orange-20'
@@ -854,8 +872,6 @@ export type TokenName =
   | '--color-orange-70'
   | '--color-orange-80'
   | '--color-orange-90'
-  | '--color-orange-100'
-  | '--color-orange-110'
   | '--color-pink-0'
   | '--color-pink-10'
   | '--color-pink-20'
@@ -866,8 +882,6 @@ export type TokenName =
   | '--color-pink-70'
   | '--color-pink-80'
   | '--color-pink-90'
-  | '--color-pink-100'
-  | '--color-pink-110'
   | '--color-purple-0'
   | '--color-purple-10'
   | '--color-purple-20'
@@ -879,7 +893,6 @@ export type TokenName =
   | '--color-purple-80'
   | '--color-purple-90'
   | '--color-purple-100'
-  | '--color-purple-110'
   | '--color-red-0'
   | '--color-red-10'
   | '--color-red-20'
@@ -890,8 +903,6 @@ export type TokenName =
   | '--color-red-70'
   | '--color-red-80'
   | '--color-red-90'
-  | '--color-red-100'
-  | '--color-red-110'
   | '--color-violet-0'
   | '--color-violet-10'
   | '--color-violet-20'
@@ -935,12 +946,12 @@ export type TokenName =
   | '--color-yellow-80'
   | '--color-yellow-90'
   | '--color-yellow-100'
-  | '--color-yellow-110'
   | '--dialog-background-color'
   | '--dialog-border-color'
   | '--dialog-border-radius'
   | '--dialog-box-shadow'
   | '--dialog-padding'
+  | '--dialog-text-color'
   | '--focus-outline'
   | '--focus-outline-color'
   | '--focus-outline-inset'
@@ -1011,6 +1022,8 @@ export type TokenName =
   | '--panel-menuitem-border-radius'
   | '--panel-menuitem-margin'
   | '--panel-menuitem-margin-inline'
+  | '--panel-menuitem-motion-duration-hover'
+  | '--panel-menuitem-motion-easing'
   | '--panel-menuitem-padding'
   | '--panel-menuitem-padding-block'
   | '--panel-menuitem-padding-inline'
@@ -1038,6 +1051,7 @@ export type TokenName =
   | '--popup-border-color'
   | '--popup-border-radius'
   | '--popup-box-shadow'
+  | '--popup-text-color'
   | '--sidebar-background-color'
   | '--sidebar-border-color'
   | '--sidebar-max-width'

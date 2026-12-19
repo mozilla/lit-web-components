@@ -5,5 +5,6 @@
     --popup-border-color: var(--border-color-deemphasized);
     --popup-border-radius: var(--border-radius-xlarge);
     --popup-box-shadow: var(--box-shadow-level-3);
+    --popup-text-color: var(--text-color);
   }
 }
