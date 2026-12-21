@@ -4,8 +4,8 @@
     "acorn-icons: illustrations/desktop/pictograms/*.svg"
   ],
   "repo": "github.com/FirefoxUX/acorn-icons",
-  "ref": "v1.163.0",
-  "revision": "f0d72917c8dec923998921245a73aba615032d23",
-  "vendored": "2026-12-14",
+  "ref": "v1.168.0",
+  "revision": "c4a24b1fc6576abc546c325c5040694a42ccde23",
+  "vendored": "2026-12-21",
   "notes": "Desktop illustration kit pieces and pictograms. Full-colour SVGs; -light/-dark suffixes are theme variants the build pairs by base name."
 }

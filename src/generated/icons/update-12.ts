@@ -1,0 +1,2 @@
+/* Generated from a vendored Acorn icon. Do not edit. */
+export default "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"currentColor\" fill-opacity=\"1\" viewBox=\"0 0 12 12\"> <path d=\"M6.375 1c.367 0 .712.143.972.403l3.345 3.345a.624.624 0 1 1-.884.883L7 2.823v7.552a.625.625 0 0 1-1.25 0V2.823L2.942 5.631a.626.626 0 0 1-1.067-.442c0-.16.06-.319.183-.44l3.345-3.346c.26-.26.605-.403.972-.403\" /> </svg>";

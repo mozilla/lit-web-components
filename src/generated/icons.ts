@@ -324,6 +324,9 @@ export const iconLoaders = {
   "double-checkmark": {
     16: () => import("./icons/double-checkmark-16.js"),
   },
+  "down": {
+    12: () => import("./icons/down-12.js"),
+  },
   "download-progress": {
     16: () => import("./icons/download-progress-16.js"),
   },
@@ -554,6 +557,10 @@ export const iconLoaders = {
   },
   "import-export": {
     16: () => import("./icons/import-export-16.js"),
+  },
+  "infinity": {
+    16: () => import("./icons/infinity-16.js"),
+    20: () => import("./icons/infinity-20.js"),
   },
   "information": {
     16: () => import("./icons/information-16.js"),
@@ -836,6 +843,12 @@ export const iconLoaders = {
   "plane-fill": {
     16: () => import("./icons/plane-fill-16.js"),
   },
+  "plane-landing": {
+    12: () => import("./icons/plane-landing-12.js"),
+  },
+  "plane-take-off": {
+    12: () => import("./icons/plane-take-off-12.js"),
+  },
   "play-circle-fill": {
     12: () => import("./icons/play-circle-fill-12.js"),
     16: () => import("./icons/play-circle-fill-16.js"),
@@ -883,6 +896,10 @@ export const iconLoaders = {
   },
   "private-mode-fill": {
     16: () => import("./icons/private-mode-fill-16.js"),
+  },
+  "progress-empty": {
+    16: () => import("./icons/progress-empty-16.js"),
+    20: () => import("./icons/progress-empty-20.js"),
   },
   "qr-code": {
     16: () => import("./icons/qr-code-16.js"),
@@ -1184,6 +1201,7 @@ export const iconLoaders = {
     16: () => import("./icons/unauthenticated-user-16.js"),
   },
   "update": {
+    12: () => import("./icons/update-12.js"),
     16: () => import("./icons/update-16.js"),
   },
   "update-circle": {
