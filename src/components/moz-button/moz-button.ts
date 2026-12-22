@@ -8,19 +8,10 @@ import type { IconName } from '../../generated/icons';
 import styles from './moz-button.css';
 
 export type ButtonVariant =
-  | 'default'
-  | 'primary'
-  | 'destructive'
-  | 'ghost'
-  | 'muted';
+  'default' | 'primary' | 'destructive' | 'ghost' | 'muted';
 export type ButtonSize = 'small' | 'medium' | 'large';
 export type ButtonCurrent =
-  | 'page'
-  | 'step'
-  | 'location'
-  | 'date'
-  | 'time'
-  | 'true';
+  'page' | 'step' | 'location' | 'date' | 'time' | 'true';
 
 /**
  * The slice of `<moz-panel-list>` a trigger needs. Structural rather than an

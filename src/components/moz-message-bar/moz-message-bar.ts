@@ -12,11 +12,7 @@ import type { IconColor } from '../../index';
 import styles from './moz-message-bar.css';
 
 export type MessageBarType =
-  | 'info'
-  | 'warning'
-  | 'success'
-  | 'error'
-  | 'critical';
+  'info' | 'warning' | 'success' | 'error' | 'critical';
 
 export type MessageBarVariant = 'default' | 'stacked';
 
