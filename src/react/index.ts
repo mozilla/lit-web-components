@@ -232,6 +232,8 @@ export const MozInputFile = createComponent({
   events: {
     onChange: 'change',
     onRejected: 'moz-input-file:rejected',
+    onCancel: 'moz-input-file:cancel',
+    onRetry: 'moz-input-file:retry',
   },
 });
 

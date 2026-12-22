@@ -1,6 +1,7 @@
 import { html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { styleMap } from 'lit/directives/style-map.js';
 import fieldWidth from '../../base/field-width.css';
 import { MozBaseInputElement } from '../../base/input-element';
 import { slotHasContent } from '../../base/slots';
@@ -18,6 +19,9 @@ export interface InputFileRejectedDetail {
   /** The `max-size` in force, for a `size` rejection. */
   maxSize?: number;
 }
+
+/** Where the consumer's upload of the selection stands. */
+export type FileUploadStatus = 'uploading' | 'uploaded' | 'failed';
 
 /** How the pointer's payload reads against `accept`, while it's over the zone. */
 type DragState = 'idle' | 'accepted' | 'forbidden';
@@ -63,12 +67,19 @@ export function formatFileSize(
  * the same file can be chosen twice, which would leave a `required` input
  * permanently invalid — honouring it needs a validity seam on the base.
  *
+ * The upload is the consumer's too; `status` and `progress` only reflect it.
+ *
  * @slot hint - Replaces the derived "Max … · .zip or .xpi" line.
+ * @slot status - Replaces the derived "Uploading… 62%" / "Uploaded" text.
+ * @slot actions - Replaces the trailing button(s) once a file is selected.
  * @csspart zone - The dashed drop zone.
  * @csspart trigger - The "browse files" control.
  * @csspart file - A selected file's row.
+ * @csspart progress - The upload progress bar's track.
  * @fires change - Composed; the selection changed.
  * @fires moz-input-file:rejected - A file was turned away.
+ * @fires moz-input-file:cancel - Cancel was pressed while uploading.
+ * @fires moz-input-file:retry - Retry was pressed after a failed upload.
  */
 export class MozInputFile extends MozBaseInputElement {
   static styles = [...MozBaseInputElement.styles, fieldWidth, styles];
@@ -97,9 +108,16 @@ export class MozInputFile extends MozBaseInputElement {
   /** Label for the control that opens the file dialog. */
   @property({ attribute: 'browse-label' }) browseLabel = 'browse files';
 
+  /** Upload state of the selection; only shown once a file is selected. */
+  @property({ reflect: true }) status?: FileUploadStatus;
+
+  /** Upload percentage, 0–100. Leave unset for an indeterminate bar. */
+  @property({ type: Number }) progress?: number;
+
   @state() private selected: File[] = [];
   @state() private dragState: DragState = 'idle';
   @state() private hasHintSlot = false;
+  @state() private hasStatusSlot = false;
 
   #recentDragEnter = false;
 
@@ -194,6 +212,24 @@ export class MozInputFile extends MozBaseInputElement {
     return this.#acceptedExtensions.size > 0;
   }
 
+  /** Picking or dropping mid-upload would orphan the request in flight. */
+  get #locked(): boolean {
+    return this.isDisabled || this.status === 'uploading';
+  }
+
+  get #clampedProgress(): number | undefined {
+    if (this.progress === undefined || Number.isNaN(this.progress)) {
+      return undefined;
+    }
+    return Math.round(Math.min(100, Math.max(0, this.progress)));
+  }
+
+  #request(name: 'cancel' | 'retry'): void {
+    this.dispatchEvent(
+      new Event(`moz-input-file:${name}`, { bubbles: true, composed: true }),
+    );
+  }
+
   #reject(file: File, reason: FileRejectReason): void {
     this.dispatchEvent(
       new CustomEvent<InputFileRejectedDetail>('moz-input-file:rejected', {
@@ -226,6 +262,15 @@ export class MozInputFile extends MozBaseInputElement {
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   }
 
+  /**
+   * Open the file dialog, e.g. from a slotted "Replace file" action. Like the
+   * native `showPicker()`, it needs a user gesture to take effect.
+   */
+  showPicker(): void {
+    if (this.#locked) return;
+    this.inputEl?.click();
+  }
+
   /** Drop the selection and report the change. */
   clear(): void {
     if (!this.selected.length) return;
@@ -236,7 +281,7 @@ export class MozInputFile extends MozBaseInputElement {
   }
 
   #onDragOver = (event: DragEvent) => {
-    if (!event.dataTransfer || this.isDisabled) return;
+    if (!event.dataTransfer || this.#locked) return;
     event.preventDefault();
     // Without this the document handler above resets dropEffect to "none".
     event.stopPropagation();
@@ -263,17 +308,15 @@ export class MozInputFile extends MozBaseInputElement {
   #onDrop = (event: DragEvent) => {
     event.preventDefault();
     this.dragState = 'idle';
-    if (!event.dataTransfer || this.isDisabled) return;
+    if (!event.dataTransfer || this.#locked) return;
     const dropped = [...event.dataTransfer.files];
     this.#accept(this.multiple ? dropped : dropped.slice(0, 1));
   };
 
   #onZoneClick = (event: MouseEvent) => {
-    const input = this.inputEl;
-    if (!input || this.isDisabled) return;
     // The input's own click bubbles back here, and forwarding would recurse.
-    if (event.composedPath().includes(input)) return;
-    input.click();
+    if (this.inputEl && event.composedPath().includes(this.inputEl)) return;
+    this.showPicker();
   };
 
   #onPick = (event: Event) => {
@@ -284,15 +327,22 @@ export class MozInputFile extends MozBaseInputElement {
     this.#accept(picked);
   };
 
-  // Remove lives inside the zone, so its click would bubble to the zone
+  #onRemove = () => this.clear();
+  #onCancel = () => this.#request('cancel');
+  #onRetry = () => this.#request('retry');
+
+  // The actions live inside the zone, so their clicks would bubble to the zone
   // handler and reopen the file dialog.
-  #onRemove = (event: Event) => {
+  #onActionsClick = (event: Event) => {
     event.stopPropagation();
-    this.clear();
   };
 
   #onHintSlotChange = (event: Event) => {
     this.hasHintSlot = slotHasContent(event.target as HTMLSlotElement);
+  };
+
+  #onStatusSlotChange = (event: Event) => {
+    this.hasStatusSlot = slotHasContent(event.target as HTMLSlotElement);
   };
 
   /** The derived "Max 200 MB · .zip or .xpi" line. */
@@ -311,25 +361,122 @@ export class MozInputFile extends MozBaseInputElement {
     return parts.length ? parts.join(' · ') : undefined;
   }
 
-  #fileTemplate(file: File) {
+  #fileTemplate(file: File, status: unknown = nothing) {
     return html`<span class="file" part="file">
       <span class="file-name">${file.name}</span>
-      <span class="file-size">${formatFileSize(file.size, this.sizeBase)}</span>
+      <span class="file-meta"
+        ><span class="file-size"
+          >${formatFileSize(file.size, this.sizeBase)}</span
+        >${status}</span
+      >
     </span>`;
+  }
+
+  get #hasStatus(): boolean {
+    return !!this.#statusText || this.hasStatusSlot;
+  }
+
+  /**
+   * Rendered even when empty: a live region only announces changes made after
+   * it exists. The percentage stays outside it so ticks aren't read out; the
+   * progressbar conveys them.
+   */
+  #statusTemplate(separated: boolean) {
+    const progress = this.#clampedProgress;
+    const percent =
+      this.status === 'uploading' &&
+      progress !== undefined &&
+      !this.hasStatusSlot
+        ? html`<span aria-hidden="true"> ${progress}%</span>`
+        : nothing;
+    return html`<span class="status" role="status"
+        >${
+          separated && this.#hasStatus
+            ? html`<span aria-hidden="true"> · </span>`
+            : nothing
+        }<slot name="status" @slotchange=${this.#onStatusSlotChange}
+          >${this.#statusText ?? nothing}</slot
+        ></span
+      >${percent}`;
+  }
+
+  get #statusText(): string | undefined {
+    switch (this.status) {
+      case 'uploading':
+        return 'Uploading…';
+      case 'uploaded':
+        return 'Uploaded';
+      case 'failed':
+        return 'Upload failed';
+      default:
+        return undefined;
+    }
+  }
+
+  #defaultActionTemplate() {
+    if (this.status === 'uploading') {
+      return html`<moz-button
+        size="small"
+        @click=${this.#onCancel}
+        ?disabled=${this.isDisabled}
+        >Cancel</moz-button
+      >`;
+    }
+    if (this.status === 'failed') {
+      return html`<moz-button
+        size="small"
+        @click=${this.#onRetry}
+        ?disabled=${this.isDisabled}
+        >Retry</moz-button
+      >`;
+    }
+    return html`<moz-button
+      class="remove"
+      size="small"
+      @click=${this.#onRemove}
+      ?disabled=${this.isDisabled}
+      >Remove</moz-button
+    >`;
+  }
+
+  #progressTemplate() {
+    if (this.status !== 'uploading') return nothing;
+    const progress = this.#clampedProgress;
+    return html`<div
+      class="progress ${progress === undefined ? 'indeterminate' : ''}"
+      part="progress"
+      role="progressbar"
+      aria-label="Upload progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow=${ifDefined(progress)}
+    >
+      <div
+        class="progress-bar"
+        style=${styleMap({
+          inlineSize: progress === undefined ? undefined : `${progress}%`,
+        })}
+      ></div>
+    </div>`;
   }
 
   #zoneContentTemplate() {
     if (this.selected.length) {
-      return html`<span class="files"
-          >${this.selected.map((file) => this.#fileTemplate(file))}</span
+      // Per the design, a lone file's status sits on its row.
+      const [only] = this.selected;
+      const files =
+        this.selected.length === 1
+          ? this.#fileTemplate(only, this.#statusTemplate(true))
+          : html`${this.selected.map((file) => this.#fileTemplate(file))}
+              <span
+                class="file-meta ${this.#hasStatus ? '' : 'visually-hidden'}"
+                >${this.#statusTemplate(false)}</span
+              >`;
+      return html`<span class="files">${files}</span>
+        <span class="actions" @click=${this.#onActionsClick}
+          ><slot name="actions">${this.#defaultActionTemplate()}</slot></span
         >
-        <moz-button
-          class="remove"
-          size="small"
-          @click=${this.#onRemove}
-          ?disabled=${this.isDisabled}
-          >Remove</moz-button
-        >`;
+        ${this.#progressTemplate()}`;
     }
 
     return html`<span class="prompt">
@@ -354,7 +501,7 @@ export class MozInputFile extends MozBaseInputElement {
     // The outline is an SVG stroke rather than a CSS border: the design
     // specifies the dash pattern, and border-style: dashed can't set one.
     return html`<div
-      class="zone ${this.dragState} ${this.selected.length ? 'filled' : ''}"
+      class="zone ${this.dragState} ${this.selected.length ? 'filled' : ''} ${this.selected.length && this.status ? this.status : ''}"
       part="zone"
       @click=${this.#onZoneClick}
       @dragenter=${this.#onDragEnter}
