@@ -95,3 +95,38 @@ test('file filled', () => snapshot('file-filled', filled));
 chromiumTest('file filled dark', () =>
   snapshotDark('file-filled-dark', filled),
 );
+
+// The upload states the consumer drives through `status` and `progress`.
+const uploads = html`<div
+  style="display:flex;flex-direction:column;gap:16px;inline-size:420px;"
+>
+  <moz-input-file
+    label="Uploading"
+    status="uploading"
+    progress="62"
+    ${ref((node) => void attach(node, [['tree-style-tab.zip', 376 * 1024]]))}
+  ></moz-input-file>
+  <moz-input-file
+    label="Uploaded"
+    status="uploaded"
+    ${ref((node) => void attach(node, [['tree-style-tab.zip', 376 * 1024]]))}
+  >
+    <moz-button slot="actions" size="small">Replace file</moz-button>
+  </moz-input-file>
+  <moz-input-file
+    label="Failed"
+    status="failed"
+    error="We couldn't upload tree-style-tab.zip."
+    ${ref((node) => void attach(node, [['tree-style-tab.zip', 376 * 1024]]))}
+  ></moz-input-file>
+</div>`;
+
+test('file upload', () => snapshot('file-upload', uploads));
+
+chromiumTest('file upload dark', () =>
+  snapshotDark('file-upload-dark', uploads),
+);
+
+chromiumTest('file upload high-contrast', () =>
+  snapshotContrast('file-upload-high-contrast', uploads),
+);

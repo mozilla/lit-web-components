@@ -61,7 +61,7 @@ label {
 .error {
   display: flex;
   align-items: center;
-  gap: var(--space-xsmall);
+  gap: var(--space-small);
   margin-top: 2px;
   color: var(--text-color-error);
   font-size: var(--font-size-small);

@@ -5,6 +5,7 @@
   --input-file-outline-width: 2px;
   --input-file-outline-dash: 8 4;
   --input-file-outline-color: var(--border-color-interactive);
+  --input-file-progress-height: 4px;
 
   /* The 2026-10-15 token sync dropped the dimmed background tokens with no
    * successor. Kept at their old value rather than swapped for a themed token,
@@ -103,8 +104,10 @@
   min-inline-size: 0;
 }
 
-.remove {
+.actions {
+  display: flex;
   flex: none;
+  gap: var(--space-small);
 }
 
 .file {
@@ -118,9 +121,12 @@
   overflow-wrap: anywhere;
 }
 
-.file-size {
+.file-meta {
   color: var(--text-color-deemphasized);
   font-size: var(--font-size-small);
+}
+
+.file-size {
   white-space: nowrap;
 }
 
@@ -166,4 +172,85 @@
 
 :host([data-state~="error"]) .zone {
   --input-file-outline-color: var(--border-color-error);
+}
+
+/* A status shows the selection is committed, so the outline goes solid. */
+.zone.uploading,
+.zone.uploaded,
+.zone.failed {
+  --input-file-outline-dash: none;
+}
+
+/* The status makes the meta too long to sit beside a name in 320px without
+ * both breaking mid-word, so it drops beneath instead. */
+.zone.uploading .file,
+.zone.uploaded .file,
+.zone.failed .file {
+  flex-wrap: wrap;
+}
+
+/* A grid, so the bar takes its own full-width row under the file and Cancel. */
+.zone.uploading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  cursor: default;
+}
+
+.zone.failed {
+  --input-file-outline-color: var(--border-color-error);
+}
+
+.progress {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  block-size: var(--input-file-progress-height);
+  border-radius: var(--border-radius-circle);
+  background-color: var(--border-color-deemphasized);
+}
+
+.progress-bar {
+  block-size: 100%;
+  border-radius: inherit;
+  background-color: var(--color-accent-primary);
+  transition: inline-size 150ms ease-out;
+}
+
+.progress.indeterminate .progress-bar {
+  inline-size: 30%;
+  animation: input-file-indeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes input-file-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar {
+    transition: none;
+  }
+
+  .progress.indeterminate .progress-bar {
+    inline-size: 100%;
+    opacity: 0.5;
+    animation: none;
+  }
+}
+
+/* The track and fill are both backgrounds, which forced colours erase. */
+@media (forced-colors: active) {
+  .progress {
+    outline: 1px solid CanvasText;
+  }
+
+  .progress-bar {
+    background-color: Highlight;
+  }
 }
