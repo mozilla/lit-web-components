@@ -19,10 +19,10 @@
   --box-shadow-color-darker-layer-2: light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.4));
   --box-shadow-color-lighter-layer-1: light-dark(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06));
   --box-shadow-color-lighter-layer-2: light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12));
-  --box-shadow-level-1: 0 0 1px var(--box-shadow-color-darker-layer-1), 0 1px 2px var(--box-shadow-color-darker-layer-2);
-  --box-shadow-level-2: 0 0.25px 0.75px var(--box-shadow-color-lighter-layer-1), 0 2px 6px var(--box-shadow-color-lighter-layer-2);
-  --box-shadow-level-3: 0 0.375px 1.5px var(--box-shadow-color-lighter-layer-1), 0 3px 12px var(--box-shadow-color-lighter-layer-2);
-  --box-shadow-level-4: 0 0.5px 2px var(--box-shadow-color-lighter-layer-1), 0 4px 16px var(--box-shadow-color-lighter-layer-2);
+  --box-shadow-level-1: var(--box-shadow-offset-x) var(--box-shadow-offset-y-level-1-layer-1) var(--box-shadow-blur-radius-level-1-layer-1) var(--box-shadow-color-darker-layer-1), var(--box-shadow-offset-x) var(--box-shadow-offset-y-level-1-layer-2) var(--box-shadow-blur-radius-level-1-layer-2) var(--box-shadow-color-darker-layer-2);
+  --box-shadow-level-2: var(--box-shadow-offset-x) var(--box-shadow-offset-y-level-2-layer-1) var(--box-shadow-blur-radius-level-2-layer-1) var(--box-shadow-color-lighter-layer-1), var(--box-shadow-offset-x) var(--box-shadow-offset-y-level-2-layer-2) var(--box-shadow-blur-radius-level-2-layer-2) var(--box-shadow-color-lighter-layer-2);
+  --box-shadow-level-3: var(--box-shadow-offset-x) var(--box-shadow-offset-y-level-3-layer-1) var(--box-shadow-blur-radius-level-3-layer-1) var(--box-shadow-color-lighter-layer-1), var(--box-shadow-offset-x) var(--box-shadow-offset-y-level-3-layer-2) var(--box-shadow-blur-radius-level-3-layer-2) var(--box-shadow-color-lighter-layer-2);
+  --box-shadow-level-4: var(--box-shadow-offset-x) var(--box-shadow-offset-y-level-4-layer-1) var(--box-shadow-blur-radius-level-4-layer-1) var(--box-shadow-color-lighter-layer-1), var(--box-shadow-offset-x) var(--box-shadow-offset-y-level-4-layer-2) var(--box-shadow-blur-radius-level-4-layer-2) var(--box-shadow-color-lighter-layer-2);
   --button-attention-dot-color: var(--color-accent-attention);
   --button-background-color-hover: light-dark(var(--color-violet-desaturated-20), var(--color-violet-desaturated-50));
   --button-background-color-active: light-dark(var(--color-violet-desaturated-30), var(--color-violet-desaturated-40));
@@ -145,6 +145,7 @@
   --color-accent-primary-selected: var(--button-background-color-primary-active);
   --dialog-background-color: var(--popup-background-color);
   --dialog-box-shadow: var(--popup-box-shadow);
+  --dialog-text-color: var(--popup-text-color);
   --focus-outline: var(--focus-outline-width) solid var(--focus-outline-color);
   --focus-outline-color: var(--color-accent-primary);
   --icon-color: var(--text-color);
@@ -167,9 +168,10 @@
   --panel-background-color: var(--popup-background-color);
   --panel-footer-background-color: light-dark(color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, currentColor 17%, transparent));
   --panel-separator-color: color-mix(in srgb, currentColor 25%, transparent);
-  --panel-text-color: var(--text-color);
+  --panel-text-color: var(--popup-text-color);
   --popup-background-color: var(--background-color-box);
   --popup-box-shadow: var(--box-shadow-level-3);
+  --popup-text-color: var(--text-color);
   --sidebar-background-color: light-dark(white, rgb(28, 27, 34));
   --sidebar-border-color: var(--chrome-content-separator-color, var(--card-border-color));
   --sidebar-text-color: light-dark(rgb(21, 20, 26), rgb(249, 249, 250));
@@ -184,7 +186,7 @@
   --text-color-list-item-hover: var(--text-color);
   --toolbar-background-color: light-dark(rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0.2));
   --toolbar-field-background-color: light-dark(var(--color-white-alpha-40), var(--color-black-alpha-20));
-  --toolbar-field-background-color-focus: var(--background-color-box);
+  --toolbar-field-background-color-focus: var(--panel-background-color);
   --toolbar-field-border-color: light-dark(var(--color-gray-20), var(--color-gray-60));
   --toolbar-field-border-color-focus: var(--focus-outline-color);
   --toolbar-field-text-color: light-dark(var(--color-violet-desaturated-70), var(--color-violet-desaturated-10));
@@ -249,9 +251,11 @@
     --text-color-error: inherit;
     --text-color-list-item-hover: SelectedItemText;
     --toolbar-field-background-color: Field;
+    --toolbar-field-background-color-focus: var(--panel-background-color);
     --toolbar-field-border-color: var(--input-border-color);
     --toolbar-field-border-color-focus: var(--focus-outline-color);
     --toolbar-field-text-color: FieldText;
+    --toolbar-field-text-color-focus: var(--panel-text-color);
     --toolbarbutton-outline-color-hover: currentColor;
     --toolbarbutton-outline-color-active: currentColor;
   }
@@ -367,8 +371,10 @@
     --table-row-background-color-alternate: var(--background-color-canvas);
     --text-color-accent-primary-selected: SelectedItemText;
     --toolbar-background-color: Canvas;
+    --toolbar-field-background-color-focus: var(--popup-background-color);
     --toolbar-field-border-color: ButtonText;
-    --toolbar-field-text-color: var(--text-color);
+    --toolbar-field-text-color: FieldText;
+    --toolbar-field-text-color-focus: var(--popup-text-color);
     --toolbarbutton-background-color-hover: var(--button-background-color-ghost-hover);
     --toolbarbutton-background-color-active: var(--button-background-color-ghost-active);
     --toolbarbutton-icon-fill: var(--button-text-color);
@@ -425,9 +431,11 @@
   --text-color-error: inherit;
   --text-color-list-item-hover: SelectedItemText;
   --toolbar-field-background-color: Field;
+  --toolbar-field-background-color-focus: var(--panel-background-color);
   --toolbar-field-border-color: var(--input-border-color);
   --toolbar-field-border-color-focus: var(--focus-outline-color);
   --toolbar-field-text-color: FieldText;
+  --toolbar-field-text-color-focus: var(--panel-text-color);
   --toolbarbutton-opacity-disabled: 0.3;
   --toolbarbutton-outline-color-hover: currentColor;
   --toolbarbutton-outline-color-active: currentColor;
@@ -479,13 +487,11 @@
   --input-border-color: var(--border-color-interactive);
   --input-text-color: var(--text-color);
   --input-text-color-disabled: var(--input-text-color);
-  --panel-text-color: var(--text-color);
   --popup-background-color: var(--background-color-box);
   --popup-border-color: var(--border-color-deemphasized);
+  --popup-text-color: var(--text-color);
   --table-header-text-color: var(--text-color);
   --table-row-background-color: var(--background-color-canvas);
-  --toolbar-field-background-color-focus: var(--background-color-box);
-  --toolbar-field-text-color-focus: var(--toolbar-field-text-color);
   --toolbarbutton-outline-color-selected: var(--toolbarbutton-outline-color-active);
   --toolbarseparator-color: var(--text-color-deemphasized);
   --toolbox-text-color: var(--text-color);
@@ -493,7 +499,9 @@
   --toolbox-text-color-inactive: var(--toolbox-text-color);
   --dialog-background-color: var(--popup-background-color);
   --dialog-border-color: var(--popup-border-color);
+  --dialog-text-color: var(--popup-text-color);
   --input-border: var(--border-width) solid var(--input-border-color);
   --panel-background-color: var(--popup-background-color);
   --panel-border-color: var(--popup-border-color);
+  --panel-text-color: var(--popup-text-color);
 }
