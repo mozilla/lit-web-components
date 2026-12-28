@@ -1160,6 +1160,11 @@ export const iconLoaders = {
   "text-cursor": {
     16: () => import("./icons/text-cursor-16.js"),
   },
+  "theme-switcher": {
+    12: () => import("./icons/theme-switcher-12.js"),
+    16: () => import("./icons/theme-switcher-16.js"),
+    20: () => import("./icons/theme-switcher-20.js"),
+  },
   "themes": {
     16: () => import("./icons/themes-16.js"),
     20: () => import("./icons/themes-20.js"),
