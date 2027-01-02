@@ -1,7 +1,7 @@
 {
   "source": "firefox: toolkit/themes/shared/design-system/dist/web",
   "repo": "github.com/mozilla-firefox/firefox",
-  "revision": "58d2c916b7bc1944b9cf34f0d74ce909fbe73e65",
-  "vendored": "2026-12-22",
+  "revision": "266a6871171236d59fa173bfd43792f10ecbf647",
+  "vendored": "2027-01-02",
   "notes": "Verbatim copy of the web token export. scripts/tokens/build.ts adds the app-driven contrast layer and TS outputs."
 }

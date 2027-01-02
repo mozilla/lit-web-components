@@ -426,6 +426,8 @@ export const tokens = {
   '--link-color-active': "light-dark(#3e2976, #eaddff)",
   '--link-color-visited': "light-dark(#764edd, #b89cff)",
   '--link-focus-outline-offset': "1px",
+  '--motion-duration-inline-collapse': "90ms",
+  '--motion-duration-inline-expand': "110ms",
   '--motion-easing-emphasized': "cubic-bezier(0.2, 0, 0, 1)",
   '--motion-easing-standard': "cubic-bezier(0.2, 0.8, 0.2, 1)",
   '--opacity-deemphasized': "0.8",
@@ -1006,6 +1008,8 @@ export type TokenName =
   | '--link-color-active'
   | '--link-color-visited'
   | '--link-focus-outline-offset'
+  | '--motion-duration-inline-collapse'
+  | '--motion-duration-inline-expand'
   | '--motion-easing-emphasized'
   | '--motion-easing-standard'
   | '--opacity-deemphasized'
